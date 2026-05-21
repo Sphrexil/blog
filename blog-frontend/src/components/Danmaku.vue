@@ -2,19 +2,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import type { DanmakuMessage } from '../lib/constants.ts';
-
-// 初始弹幕预设 → 页面挂载后自动播放
-const INITIAL_MESSAGES: DanmakuMessage[] = [
-  { text: '✨ 好きなものに嘘をつくな！', color: '#ff2d95' },
-  { text: '🌸 樱花好美~',                 color: '#00d4ff' },
-  { text: '💻 代码即艺术！',              color: '#00ffd1' },
-  { text: '🏆 肝帝の更新を期待！',         color: '#ffe156' },
-  { text: '🐱 猫耳赛高！',                 color: '#b44dff' },
-  { text: '🔥 绝赞更新中！',               color: '#ff2d95' },
-];
+import { PRESET_DANMAKU } from '../lib/constants.ts';
 
 const props = defineProps<{ articleId?: number }>();
-const messages = ref<DanmakuMessage[]>(() => [...INITIAL_MESSAGES]);
+const messages = ref<DanmakuMessage[]>(() => [...PRESET_DANMAKU]);
 const inputText  = ref('');
 const chosenColor = ref<string>('#ff2d95');
 const COLORS = ['#ff2d95', '#00d4ff', '#00ffd1', '#ffe156', '#b44dff'];
@@ -33,7 +24,7 @@ function emitDanmaku(color: string, text: string, delay = 0) {
 }
 
 onMounted(() => {
-  INITIAL_MESSAGES.forEach((m, i) =>
+  PRESET_DANMAKU.forEach((m, i) =>
     setTimeout(() => emitDanmaku(m.color, m.text), i * 800)
   );
   const pool = messages.value;

@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import StickerPicker from './StickerPicker.vue';
+import { INITIAL_COMMENTS } from '../lib/index-data.ts';
 
 type Comment = { id: number; author: string; text: string; time: string; likes: number };
 
 const props = defineProps<{ articleId: number }>();
-const comments = ref<Comment[]>([
-  { id: 1, author: '小梦酱', text: '✨ awesome!', time: '2026.05.14', likes: 8 },
-  { id: 2, author: '代码小王子', text: 'mark 一下~', time: '2026.05.13', likes: 14 },
-]);
+const comments = ref<Comment[]>(() => INITIAL_COMMENTS.map(c => ({ ...c })));
 const inputVal = ref('');
 const showStickers = ref(false);
 

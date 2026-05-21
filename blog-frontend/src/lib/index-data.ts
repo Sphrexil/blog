@@ -76,7 +76,7 @@ export const ARTICLES = [
   },
 ];
 
-// 预设评论数据
+// 预设评论数据（含头像渐变，供 Card 默认场景用）
 export const PRESET_COMMENTS = [
   { id: 1, author: "小梦酱", avatar: "#ff6b9d", bg: "linear-gradient(135deg,#ff6b9d,#ff00ff)", time: "2026.05.14", text: "すごーい！Canvas星空めちゃくちゃ綺麗✨やりたいです！(>ω<)", likes: 8 },
   { id: 2, author: "樱花少年", avatar: "#60a5fa", bg: "linear-gradient(135deg,#60a5fa,#8b5cf6)", time: "2026.05.13", text: "技術解説がめちゃくちゃ分かりやすい！いつも参考にしてます👍", likes: 14 },
@@ -104,3 +104,13 @@ export const DANMAKU_PRESET = [
 export const ARTICLE_COVER = Object.fromEntries(
   ARTICLES.map(function (a: any) { return [a.id, a.cover]; })
 ) as Record<number, string>;
+
+// ── 共享 fallback 数据 ──────────────────────────────────────────
+// 评论组件（CommentSection.vue / CommentSection.astro）初始展示用
+// 字段：{ id, author, text, time, likes } — 与后端 nickname/content 字段
+// 的映射在组件 fetch 层做，mock 阶段保持一致
+export const INITIAL_COMMENTS = [
+  { id: 1, author: '小梦酱',   text: '✨ awesome!',          time: '2026.05.14', likes: 8  },
+  { id: 2, author: '代码小王子', text: 'mark 一下~',          time: '2026.05.13', likes: 14 },
+  { id: 3, author: '喵星人',   text: '最高です！毎回更新を楽しみにしています', time: '2026.05.12', likes: 23 },
+];
