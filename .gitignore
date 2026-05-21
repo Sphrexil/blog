@@ -1,11 +1,19 @@
+# ── Dependencies / build output ──────────────────────────────
 node_modules/
 dist/
+
+# ── Dev tooling artifacts (too large for GitHub) ─────────────
+ubuntu-24.04.4-wsl-amd64.wsl
+winlibs-x86_64-posix-seh-gcc-16.1.0-mingw-w64ucrt-14.0.0-r2.zip
+
+# ── Build artifacts / binary blobs ────────────────────────────
+logs/build_tmp.exe
+*server*.exe
+
+# ── OS / editor noise ─────────────────────────────────────────
 .DS_Store
+
+# ── Secrets / logs ────────────────────────────────────────────
 .env
 .env.*
 *.log
-*.exe
-*.wsl
-*.zip
-*server*
-logs/build_tmp.exe

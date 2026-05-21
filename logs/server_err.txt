@@ -1,9 +1,3 @@
-panic: failed to connect to database: Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a stub
-
-goroutine 1 [running]:
-github.com/yourname/hoshizora-blog/internal/config.initDB({0xef744c?, 0xc000149b68?})
-	D:/ai/Rainy_blog/blog-backend/internal/config/config.go:96 +0x679
-github.com/yourname/hoshizora-blog/internal/config.Load()
-	D:/ai/Rainy_blog/blog-backend/internal/config/config.go:39 +0x27b
-main.main()
-	D:/ai/Rainy_blog/blog-backend/cmd/server/main.go:20 +0x25
+version https://git-lfs.github.com/spec/v1
+oid sha256:eeb1cf9941bcb3269af16f4735601ac280f2b3ce7ed6c08e142d1e662bf3b336
+size 501
