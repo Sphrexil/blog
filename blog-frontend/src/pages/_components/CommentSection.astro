@@ -1,0 +1,152 @@
+---
+// src/pages/_components/CommentSection.astro
+// 从 index.html § "评论区" → 提取的评论组件（含贴纸）
+// Props: articleId (number)
+// hoshizora-arch-doc §6 component: CommentSection.astro
+const { articleId } = Astro.props;
+const PRESET_STICKERS = [
+  '(✧ω✧)', '(>ω<)', '(ﾉ◕ヮ◕)ﾉ', '໒(⊙ᴗ⊙)७',
+  '(｡♥‿♥｡)', '٩(ˊωˋ*)و', '(*≧ω≦)', '(ﾉ｀□´)ﾉ', '(=^・ω・^=)',
+];
+// 初始评论（用于无后端时的展示）
+const INITIAL_COMMENTS = [
+  { id: 1, author: '小梦酱', text: 'すごーい！実装したいです！(>ω<)', time: '2026.05.14', likes: 8 },
+  { id: 2, author: '樱花少年', text: '技术解説が非常に分かりやすい！',  time: '2026.05.13', likes: 14 },
+  { id: 3, author: '喵星人',   text: '最高です！毎回更新を楽しみにしています', time: '2026.05.12', likes: 23 },
+];
+---
+<!-- 评论输入栏 -->
+<div class="comment-box">
+  <div class="comment-input-area">
+    <textarea class="comment-textarea" id="sectionCommentInput"
+              placeholder="写下你的感想吧~ (๑•̀ㅂ•́)و✧" is:client></textarea>
+    <button class="comment-send-btn"
+            id="sectionCommentSend" onclick="window._onSectionCommentSend && window._onSectionCommentSend()"
+            title="发送">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+  <button class="sticker-toggle" id="sectionStickerToggle" onclick="window._onToggleStickers && window._onToggleStickers()">
+    😊 添加表情贴纸
+  </button>
+  <div class="sticker-picker" id="sectionStickerPicker">
+    {PRESET_STICKERS.map((s, i) => (
+      <button class="sticker-btn"
+              style="--rot:{(i % 3 - 1) * 10}deg"
+              onclick="window._onInsertSticker && window._onInsertSticker('${s}')">
+        {s}
+      </button>
+    ))}
+  </div>
+</div>
+
+<!-- 评论列表 -->
+<div class="comment-list" id="sectionCommentList">
+  {INITIAL_COMMENTS.map((c, i) => {
+    const earCls = i % 2 === 0 ? 'cat-ear-1' : 'cat-ear-2';
+    const delaySec = (i * 0.1).toFixed(1);
+    return (
+      <div class="comment-item"
+           style="animation-delay:${delaySec}s"
+           id={"comm-" + c.id}>
+        <div class="comment-avatar ${earCls}"
+             style={`background:linear-gradient(135deg, hsl(${i * 60}deg,70%,65%), hsl(${i * 60 + 40}deg,70%,55%))`}>
+          {c.author.charAt(0)}
+        </div>
+        <div class="comment-body">
+          <div class="comment-head">
+            <span class="comment-author">{c.author}</span>
+            <span class="comment-badge">Lv.{5 + i % 3}</span>
+            <span class="comment-time">{c.time}</span>
+          </div>
+          <div class="comment-text">{c.text}</div>
+          <span class="comment-like" id={"like-comm-" + c.id} onclick="window._onLikeComment && window._onLikeComment(${c.id})">
+            <i class="far fa-heart"></i> <span id={"cnt-" + c.id}>{c.likes}</span>
+          </span>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<script is:inline define:vars={{ articleId }}>
+  // ── 评论发帖（后端 /api/v1/articles/:id/comments 见 hoshizora-arch-doc §4）
+  (function () {
+    'use strict';
+    var commentsRef = [
+      { id: 1, author: '小梦酱', text: 'すごーい！実装したいです！(>ω<)', time: '2026.05.14', likes: 8 },
+      { id: 2, author: '樱花少年', text: '技术解説が非常に分かりやすい！',  time: '2026.05.13', likes: 14 },
+      { id: 3, author: '喵星人',   text: '最高です！毎回更新を楽しみにしています', time: '2026.05.12', likes: 23 },
+    ];
+
+    function renderList() {
+      var ul = document.getElementById('sectionCommentList');
+      if (!ul) return;
+      ul.innerHTML = commentsRef.map(function(c, i) {
+        var earCls = i % 2 === 0 ? 'cat-ear-1' : 'cat-ear-2';
+        var d = (i * 0.1).toFixed(1);
+        return (
+          '<div class="comment-item" style="animation-delay:' + d + 's" id="comm-' + c.id + '">' +
+            '<div class="comment-avatar ' + earCls + '" ' +
+              'style="background:linear-gradient(135deg,hsl(' + (i * 60) + 'deg,70%,65%),hsl(' + ((i * 60) + 40) + 'deg,70%,55%))">' +
+              c.author.charAt(0) +
+            '</div>' +
+            '<div class="comment-body">' +
+              '<div class="comment-head">' +
+                '<span class="comment-author">' + c.author + '</span>' +
+                '<span class="comment-badge">Lv.' + (5 + i % 3) + '</span>' +
+                '<span class="comment-time">' + c.time + '</span>' +
+              '</div>' +
+              '<div class="comment-text">' + c.text + '</div>' +
+              '<span class="comment-like" id="lk-c-' + c.id + '" onclick="window._onLikeCommentCB(this,' + c.id + ')">' +
+                '<i class="far fa-heart"></i> <span>' + c.likes + '</span>' +
+              '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    // 评论点赞（本地计数）
+    window._onLikeCommentCB = function(el, id) {
+      var c = commentsRef.find(function(x) { return x.id === id; });
+      if (!c) return;
+      c.likes++;
+      var sp = el.querySelector('span');
+      if (sp) sp.textContent = c.likes;
+      el.style.color = 'var(--neon-pink)';
+    };
+    window._onLikeComment = function(id) {
+      var el = document.getElementById('lk-c-' + id);
+      if (el) window._onLikeCommentCB(el, id);
+    };
+
+    // 发送评论（本地模拟 + 可替换为 fetch POST）
+    window._onSectionCommentSend = function() {
+      var ta = document.getElementById('sectionCommentInput');
+      if (!ta) return;
+      var text = ta.value.trim();
+      if (!text) return;
+      commentsRef.unshift({
+        id: Date.now(),
+        author: '当前用户',
+        text: text,
+        time: new Date().toISOString().split('T')[0].replace(/-/g, '.'),
+        likes: 0,
+      });
+      ta.value = '';
+      renderList();
+      window.showToast && window.showToast('✨ 弹幕发送成功~ (๑•̀ㅂ•́)و✧');
+    };
+
+    // 贴纸
+    window._onToggleStickers = function() {
+      var p = document.getElementById('sectionStickerPicker');
+      if (p) p.classList.toggle('active');
+    };
+    window._onInsertSticker = function(s) {
+      var ta = document.getElementById('sectionCommentInput');
+      if (ta) { ta.value += s; ta.focus(); }
+    };
+  })();
+</script>

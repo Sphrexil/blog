@@ -1,0 +1,32 @@
+---
+// src/pages/_components/DailyQuote.astro
+// 从 index.html § "每日一句" → 提取的每日一句组件
+// Props: text (string), author (string)
+// hoshizora-arch-doc §6 component: DailyQuote.astro
+---
+const { text, author } = Astro.props;
+---
+<div class="daily-quote" style="position:relative">
+  <!-- 左上角小月亮星星 -->
+  <svg class="inline-deco" style="top:10px;left:15px;width:48px;height:48px" viewBox="0 0 50 50">
+    <path d="M35 10 A18 18 0 1 1 33 38 A20 20 0 1 0 35 10Z" fill="#ffe156" opacity="0.3"/>
+    <circle cx="38" cy="8" r="2" fill="#fff" opacity="0.7"/>
+  </svg>
+  <div class="quote-icon">
+    <i class="fas fa-star" style="color:var(--neon-yellow);filter:drop-shadow(0 0 8px rgba(255,225,86,0.6))"></i>
+  </div>
+  <!-- 右上角音符 -->
+  <svg class="inline-deco" style="top:8px;right:15px;width:42px;height:42px" viewBox="0 0 42 42">
+    <path d="M8 30 Q13 12 18 18 Q22 10 27 16" stroke="#b44dff" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
+    <circle cx="27" cy="16" r="4" fill="none" stroke="#b44dff" stroke-width="1.5" opacity="0.5"/>
+    <circle cx="27" cy="16" r="1.5" fill="#b44dff" opacity="0.6"/>
+  </svg>
+  <p class="quote-text">{text}</p>
+  <p class="quote-author">—— {author}</p>
+  <!-- 底部分散樱花 -->
+  <svg class="inline-deco" style="bottom:5px;left:50%;width:80px;height:20px;transform:translateX(-50%)" viewBox="0 0 80 20">
+    <ellipse cx="15" cy="10" rx="6" ry="5" fill="#ffb7c5" opacity="0.3" transform="rotate(-15 15 10)"/>
+    <ellipse cx="35" cy="8" rx="5" ry="4" fill="#ffc0cb" opacity="0.25" transform="rotate(10 35 8)"/>
+    <ellipse cx="55" cy="12" rx="5" ry="4" fill="#ffb7c5" opacity="0.2" transform="rotate(-5 55 12)"/>
+  </svg>
+</div>

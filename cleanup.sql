@@ -1,0 +1,1 @@
+DELETE FROM articles WHERE id NOT IN (SELECT id FROM articles ORDER BY id ASC LIMIT 3);

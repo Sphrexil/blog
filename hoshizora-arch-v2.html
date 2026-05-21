@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星光夢幻ノ手帳 — 架构文档 v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:      #080c14;
+    --bg2:     #0d1220;
+    --bg3:     #111826;
+    --surface: #161e2e;
+    --surface2:#1c2640;
+    --border:  rgba(99,140,255,.1);
+    --border2: rgba(99,140,255,.2);
+    --accent:  #638cff;
+    --accent2: #a78bfa;
+    --accent3: #f472b6;
+    --accent4: #34d399;
+    --accent5: #fbbf24;
+    --accent6: #fb923c;
+    --text:    #dde4f0;
+    --muted:   #6b7a99;
+    --muted2:  #8892b0;
+    --code-bg: #0a0f1a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 14px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(160deg, #080c14 0%, #0d0520 45%, #08141e 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 60px 52px 52px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(99,140,255,.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+  .pill-blue  { color: var(--accent);  border-color: rgba(99,140,255,.3);  background: rgba(99,140,255,.08); }
+  .pill-green { color: var(--accent4); border-color: rgba(52,211,153,.3);  background: rgba(52,211,153,.08); }
+  .pill-amber { color: var(--accent5); border-color: rgba(251,191,36,.3);  background: rgba(251,191,36,.08); }
+  .pill-pink  { color: var(--accent3); border-color: rgba(244,114,182,.3); background: rgba(244,114,182,.08); }
+  .pill-purple{ color: var(--accent2); border-color: rgba(167,139,250,.3); background: rgba(167,139,250,.08); }
+  .pill-orange{ color: var(--accent6); border-color: rgba(251,146,60,.3);  background: rgba(251,146,60,.08); }
+
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(26px, 4vw, 42px);
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: .03em;
+    line-height: 1.2;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-desc { margin-top: 14px; max-width: 580px; color: var(--muted2); font-size: 13.5px; line-height: 1.7; }
+  .hero-changes {
+    margin-top: 24px;
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .change-chip {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px; color: var(--muted2);
+  }
+  .change-chip .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; }
+  .sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: sticky; top: 0;
+    height: 100vh; overflow-y: auto;
+  }
+  .sb-group { margin-bottom: 6px; }
+  .sb-label {
+    font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); padding: 14px 18px 6px;
+    display: block;
+  }
+  .sidebar a {
+    display: block; padding: 6px 18px;
+    font-size: 12.5px; color: var(--muted2);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all .12s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sidebar a:hover { color: var(--accent); border-left-color: var(--accent); background: rgba(99,140,255,.05); }
+  .sidebar a.new::after { content: 'NEW'; font-size: 9px; letter-spacing: .08em; color: var(--accent4); margin-left: 6px; }
+
+  .main { flex: 1; min-width: 0; }
+  .section { padding: 52px 52px; border-bottom: 1px solid var(--border); max-width: 940px; }
+  .section:last-child { border-bottom: none; }
+
+  h2.st {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px; font-weight: 400; color: #fff;
+    margin-bottom: 24px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2.st .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    background: rgba(99,140,255,.1);
+    border: 1px solid rgba(99,140,255,.2);
+    border-radius: 5px; padding: 2px 8px;
+  }
+  h3.sub { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: .03em; margin: 26px 0 10px; }
+  h3.sub:first-child { margin-top: 0; }
+  p.prose { color: var(--muted2); font-size: 13.5px; margin-bottom: 12px; line-height: 1.75; }
+
+  /* ── CODE ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; line-height: 1.75;
+    margin: 10px 0 18px;
+    position: relative;
+  }
+  pre .lang {
+    position: absolute; top: 9px; right: 14px;
+    font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); opacity: .5;
+  }
+  .k { color: #7aa2f7; }
+  .s { color: #9ece6a; }
+  .c { color: #414868; font-style: italic; }
+  .t { color: #f7768e; }
+  .n { color: #7dcfff; }
+  .v { color: #ff9e64; }
+  .p { color: #2ac3de; }
+  .g { color: #9ece6a; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: .88em; color: var(--accent); }
+
+  /* ── ARCH DIAGRAM ── */
+  .arch {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin: 10px 0 18px;
+  }
+  .arch-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .abox {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 9px; padding: 10px 16px;
+    text-align: center; min-width: 110px;
+  }
+  .abox .al { font-size: 11.5px; font-weight: 600; }
+  .abox .as { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .abox.bl { border-color: rgba(99,140,255,.4);  background: rgba(99,140,255,.07);  }
+  .abox.bl .al { color: var(--accent); }
+  .abox.gr { border-color: rgba(52,211,153,.4);  background: rgba(52,211,153,.07);  }
+  .abox.gr .al { color: var(--accent4); }
+  .abox.pk { border-color: rgba(244,114,182,.4); background: rgba(244,114,182,.07); }
+  .abox.pk .al { color: var(--accent3); }
+  .abox.pp { border-color: rgba(167,139,250,.4); background: rgba(167,139,250,.07); }
+  .abox.pp .al { color: var(--accent2); }
+  .abox.am { border-color: rgba(251,191,36,.4);  background: rgba(251,191,36,.07);  }
+  .abox.am .al { color: var(--accent5); }
+  .abox.or { border-color: rgba(251,146,60,.4);  background: rgba(251,146,60,.07);  }
+  .abox.or .al { color: var(--accent6); }
+  .abox.new-badge::after {
+    content: 'NEW';
+    font-size: 8px; letter-spacing: .1em;
+    color: var(--accent4);
+    background: rgba(52,211,153,.12);
+    border: 1px solid rgba(52,211,153,.2);
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .arrow {
+    display: flex; justify-content: center; align-items: center;
+    color: var(--muted); font-size: 10px; gap: 6px; margin: 3px 0;
+  }
+  .arrow::before, .arrow::after {
+    content: ''; flex: 1; max-width: 50px; height: 1px; background: var(--border2);
+  }
+  .asep { width: 100%; height: 1px; background: var(--border); margin: 16px 0; position: relative; }
+  .asep span {
+    position: absolute; left: 50%; transform: translateX(-50%); top: -9px;
+    background: var(--bg3); font-size: 9.5px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); padding: 0 10px;
+  }
+
+  /* ── CACHE STRATEGY TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 10px 0 18px; }
+  th { text-align: left; padding: 9px 12px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border2); font-weight: 400; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--muted2); vertical-align: top; }
+  td:first-child { color: var(--text); font-weight: 500; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.015); }
+
+  /* ── BADGE ── */
+  .badge { display: inline-block; font-size: 10px; font-family: 'JetBrains Mono', monospace; padding: 2px 7px; border-radius: 4px; letter-spacing: .04em; }
+  .b-get  { background: rgba(52,211,153,.1);  color: var(--accent4); border: 1px solid rgba(52,211,153,.2);  }
+  .b-post { background: rgba(251,191,36,.1);  color: var(--accent5); border: 1px solid rgba(251,191,36,.2);  }
+  .b-put  { background: rgba(99,140,255,.1);  color: var(--accent);  border: 1px solid rgba(99,140,255,.2);  }
+  .b-del  { background: rgba(248,113,113,.1); color: #f87171;        border: 1px solid rgba(248,113,113,.2); }
+  .b-pub  { background: rgba(52,211,153,.07); color: var(--accent4); border: 1px solid rgba(52,211,153,.12); }
+  .b-auth { background: rgba(244,114,182,.07);color: var(--accent3); border: 1px solid rgba(244,114,182,.12);}
+  .b-adm  { background: rgba(167,139,250,.07);color: var(--accent2); border: 1px solid rgba(167,139,250,.12);}
+  .b-hit  { background: rgba(52,211,153,.1);  color: var(--accent4); border: 1px solid rgba(52,211,153,.2);  }
+  .b-ttl  { background: rgba(251,191,36,.1);  color: var(--accent5); border: 1px solid rgba(251,191,36,.2);  }
+
+  /* ── CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap: 12px; margin: 10px 0 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .card .ci { font-size: 18px; margin-bottom: 8px; }
+  .card .cn { font-size: 12.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .card .cd { font-size: 11.5px; color: var(--muted2); line-height: 1.55; }
+  .card.c-bl { border-color: rgba(99,140,255,.25); }
+  .card.c-gr { border-color: rgba(52,211,153,.25); }
+  .card.c-pk { border-color: rgba(244,114,182,.25); }
+  .card.c-pp { border-color: rgba(167,139,250,.25); }
+  .card.c-am { border-color: rgba(251,191,36,.25); }
+  .card.c-or { border-color: rgba(251,146,60,.25); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 13px; color: var(--muted2);
+    margin: 10px 0 16px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .callout.warn  { background: rgba(251,191,36,.05);  border: 1px solid rgba(251,191,36,.15); }
+  .callout.info  { background: rgba(99,140,255,.05);  border: 1px solid rgba(99,140,255,.15); }
+  .callout.ok    { background: rgba(52,211,153,.05);  border: 1px solid rgba(52,211,153,.15); }
+  .callout.tip   { background: rgba(167,139,250,.05); border: 1px solid rgba(167,139,250,.15); }
+  .callout .ci { flex-shrink: 0; font-size: 14px; }
+  .callout strong { display: block; margin-bottom: 3px; }
+
+  /* ── LAYER ── */
+  .layers { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 18px; }
+  .layer {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 16px;
+  }
+  .layer .ll { font-size: 11.5px; font-weight: 600; min-width: 100px; flex-shrink: 0; }
+  .layer .ld { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+  .layer .lf { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); margin-left: auto; flex-shrink: 0; }
+  .layer.lh { border-color: rgba(244,114,182,.3); background: rgba(244,114,182,.04); }
+  .layer.lh .ll { color: var(--accent3); }
+  .layer.ls { border-color: rgba(167,139,250,.3); background: rgba(167,139,250,.04); }
+  .layer.ls .ll { color: var(--accent2); }
+  .layer.lr { border-color: rgba(99,140,255,.3); background: rgba(99,140,255,.04); }
+  .layer.lr .ll { color: var(--accent); }
+  .layer.lc { border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.04); }
+  .layer.lc .ll { color: var(--accent5); }
+  .layer.lm { border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.04); }
+  .layer.lm .ll { color: var(--accent4); }
+  .layer-arrow { text-align: center; font-size: 10.5px; color: var(--muted); padding: 2px 0; }
+
+  /* ── ADMIN UI MOCKUP ── */
+  .admin-mockup {
+    background: #0f1523;
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 10px 0 18px;
+    font-size: 12px;
+  }
+  .mockup-header {
+    background: #141b2d;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mockup-dot { width:10px; height:10px; border-radius:50%; }
+  .mockup-title { font-size: 11px; color: var(--muted); margin-left: 6px; font-family: 'JetBrains Mono', monospace; }
+  .mockup-body { display: flex; }
+  .mockup-sb {
+    width: 150px; flex-shrink: 0;
+    background: #111826;
+    border-right: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .msb-logo { padding: 4px 14px 14px; font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: .04em; }
+  .msb-label { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 8px 14px 4px; }
+  .msb-item {
+    padding: 6px 14px; font-size: 11.5px; color: var(--muted2);
+    display: flex; align-items: center; gap: 6px; cursor: default;
+  }
+  .msb-item:hover, .msb-item.active { color: var(--accent); background: rgba(99,140,255,.06); }
+  .msb-item .ico { font-size: 13px; }
+  .mockup-content { flex: 1; padding: 16px; min-height: 380px; }
+  .mc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mc-title { font-size: 13px; font-weight: 600; color: #fff; }
+  .mc-btn {
+    font-size: 11px; padding: 5px 12px;
+    background: var(--accent); color: #fff;
+    border-radius: 6px; cursor: default;
+    border: none; font-family: inherit;
+  }
+  .mc-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px; }
+  .mcs {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .mcs-v { font-size: 18px; font-weight: 600; color: #fff; }
+  .mcs-l { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .mcs-d { font-size: 10px; color: var(--accent4); margin-top: 1px; }
+  .mc-table { width: 100%; border-collapse: collapse; }
+  .mc-table th { text-align: left; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .mc-table td { padding: 7px 8px; font-size: 11.5px; color: var(--muted2); border-bottom: 1px solid rgba(255,255,255,.03); }
+  .mc-table td:first-child { color: var(--text); }
+  .st-chip { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
+  .st-pub  { background: rgba(52,211,153,.12); color: var(--accent4); }
+  .st-dft  { background: rgba(251,191,36,.12); color: var(--accent5); }
+  .st-act  { background: rgba(99,140,255,.12);  color: var(--accent); }
+
+  /* ── FLOW ── */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 10px 0 18px; }
+  .fn { background: var(--surface); border: 1px solid var(--border2); border-radius: 7px; padding: 7px 13px; font-size: 12px; white-space: nowrap; }
+  .fa { color: var(--muted); padding: 0 7px; font-size: 14px; }
+  .fn.hl { border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.07); color: var(--accent5); }
+  .fn.gr { border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.07); color: var(--accent4); }
+
+  @media(max-width:700px){
+    .sidebar { display:none; }
+    .section { padding: 32px 18px; }
+    .hero { padding: 36px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">
+    <span class="pill pill-blue">架构文档 v2.0</span>
+    <span class="pill pill-green">升级版</span>
+  </div>
+  <h1>星光夢幻ノ手帳<br><em>架构优化</em> + 后台管理系统</h1>
+  <p class="hero-desc">
+    在 v1 基础上引入多级缓存体系，修复架构短板，新增完整的后台管理系统设计。
+    轻量级博客不等于粗糙，每一层都有清晰的职责边界。
+  </p>
+  <div class="hero-changes">
+    <div class="change-chip"><div class="dot" style="background:var(--accent5)"></div>新增：内存缓存层（ristretto）</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent5)"></div>新增：HTTP 响应缓存（gin-cache）</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent5)"></div>新增：缓存失效策略</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent3)"></div>新增：后台管理系统全套设计</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent3)"></div>新增：Admin API 路由层</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent)"></div>优化：分层架构（新增 Cache 层）</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent)"></div>优化：错误处理统一化</div>
+    <div class="change-chip"><div class="dot" style="background:var(--accent4)"></div>优化：docker-compose 生产就绪</div>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-group">
+    <span class="sb-label">架构优化</span>
+    <a href="#arch-review">原始架构评审</a>
+    <a href="#cache-design" class="new">缓存层设计</a>
+    <a href="#cache-strategy" class="new">缓存失效策略</a>
+    <a href="#new-arch">升级后架构图</a>
+    <a href="#new-layers">新分层结构</a>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">后台管理系统</span>
+    <a href="#admin-overview" class="new">设计概览</a>
+    <a href="#admin-ui" class="new">UI 架构</a>
+    <a href="#admin-api" class="new">Admin API</a>
+    <a href="#admin-dir" class="new">目录结构</a>
+    <a href="#admin-code" class="new">核心代码</a>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">工程配置</span>
+    <a href="#new-compose">docker-compose v2</a>
+    <a href="#cache-code">缓存实现代码</a>
+    <a href="#error-handling">错误处理升级</a>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- ══════════════════════════════════════════════════
+     §1 架构评审
+══════════════════════════════════════════════════ -->
+<section class="section" id="arch-review">
+  <h2 class="st"><span class="num">§ 1</span> 原始架构问题评审</h2>
+
+  <p class="prose">作为架构师，在给出优化方案前先客观评审 v1 的问题所在，避免过度设计。</p>
+
+  <div class="cards">
+    <div class="card c-am">
+      <div class="ci">⚠️</div>
+      <div class="cn">无任何缓存层</div>
+      <div class="cd">每次请求直打 SQLite，文章列表、统计等接口重复计算。SQLite 虽快，但高频读取仍会成为瓶颈。</div>
+    </div>
+    <div class="card c-am">
+      <div class="ci">⚠️</div>
+      <div class="cn">view_count 并发写问题</div>
+      <div class="cd">每次 GET 文章触发 UPDATE view_count，SQLite 写锁会导致并发读被阻塞，应批量合并写入。</div>
+    </div>
+    <div class="card c-am">
+      <div class="ci">⚠️</div>
+      <div class="cn">缺少后台管理入口</div>
+      <div class="cd">v1 只定义了 admin API，但没有独立的管理前端。直接用 REST 接口管理内容体验极差。</div>
+    </div>
+    <div class="card c-am">
+      <div class="ci">⚠️</div>
+      <div class="cn">错误处理不统一</div>
+      <div class="cd">各 handler 自行 return Fail()，没有 panic recovery 链路，500 错误信息可能泄露栈信息。</div>
+    </div>
+    <div class="card c-bl">
+      <div class="ci">✅</div>
+      <div class="cn">分层架构合理</div>
+      <div class="cd">Handler → Service → Repository → Model 职责清晰，接口抽象便于测试，保留不变。</div>
+    </div>
+    <div class="card c-bl">
+      <div class="ci">✅</div>
+      <div class="cn">SQLite 选型正确</div>
+      <div class="cd">个人博客无需 Redis，ristretto 内存缓存 + 本地 SQLite 完全够用，不过度引入依赖。</div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="ci">🏗️</div>
+    <div>
+      <strong style="color:var(--accent5)">架构师决策原则</strong>
+      轻量级博客的首要原则是<strong>不引入不必要的复杂性</strong>。Redis 对此场景是过度设计——进程内内存缓存（ristretto）在单机部署下性能更优（零网络RTT），且无需维护额外服务。只有在多实例水平扩展时才需要考虑 Redis 这类分布式缓存。
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     §2 缓存层设计
+══════════════════════════════════════════════════ -->
+<section class="section" id="cache-design">
+  <h2 class="st"><span class="num">§ 2</span> 多级缓存体系设计 <span class="pill pill-green" style="font-size:9px;margin-left:6px">NEW</span></h2>
+
+  <h3 class="sub">缓存分层架构</h3>
+  <div class="arch">
+    <div class="arch-row">
+      <div class="abox bl new-badge"><div class="al">HTTP 响应缓存</div><div class="as">gin-cache · 路由级</div></div>
+    </div>
+    <div class="arrow">Cache-Hit → 直接返回 / Miss → 穿透</div>
+    <div class="arch-row">
+      <div class="abox am new-badge"><div class="al">进程内缓存</div><div class="as">ristretto · LRU+LFU</div></div>
+    </div>
+    <div class="arrow">Cache-Hit → 返回 / Miss → 穿透</div>
+    <div class="arch-row">
+      <div class="abox gr"><div class="al">Repository 层</div><div class="as">GORM 查询</div></div>
+    </div>
+    <div class="arrow">读取 + 回填缓存</div>
+    <div class="arch-row">
+      <div class="abox"><div class="al">SQLite / PostgreSQL</div><div class="as">持久化存储</div></div>
+    </div>
+  </div>
+
+  <h3 class="sub" id="cache-strategy">各接口缓存策略</h3>
+  <table>
+    <tr>
+      <th>接口</th><th>缓存层</th><th>TTL</th><th>Key 设计</th><th>失效时机</th>
+    </tr>
+    <tr>
+      <td>GET /articles</td>
+      <td><span class="badge b-hit">L1+L2</span></td>
+      <td><span class="badge b-ttl">5 min</span></td>
+      <td><code>articles:list:p{page}:c{cat}:q{query}</code></td>
+      <td>创建/更新/删除文章时主动失效</td>
+    </tr>
+    <tr>
+      <td>GET /articles/:id</td>
+      <td><span class="badge b-hit">L2</span></td>
+      <td><span class="badge b-ttl">10 min</span></td>
+      <td><code>article:detail:{id}</code></td>
+      <td>文章更新/删除时主动失效</td>
+    </tr>
+    <tr>
+      <td>GET /articles/:id/comments</td>
+      <td><span class="badge b-hit">L2</span></td>
+      <td><span class="badge b-ttl">2 min</span></td>
+      <td><code>article:comments:{id}:p{page}</code></td>
+      <td>新评论发布时失效该文章评论缓存</td>
+    </tr>
+    <tr>
+      <td>GET /stats</td>
+      <td><span class="badge b-hit">L1+L2</span></td>
+      <td><span class="badge b-ttl">1 min</span></td>
+      <td><code>site:stats</code></td>
+      <td>TTL 自然过期（允许轻微不一致）</td>
+    </tr>
+    <tr>
+      <td>view_count 累加</td>
+      <td><span class="badge b-hit">L2计数器</span></td>
+      <td><span class="badge b-ttl">30 s flush</span></td>
+      <td><code>view:pending:{id}</code></td>
+      <td>定时 goroutine 批量写入 DB</td>
+    </tr>
+    <tr>
+      <td>POST /articles/:id/like</td>
+      <td>—</td>
+      <td>不缓存</td>
+      <td>—</td>
+      <td>写操作直接穿透，同时失效 detail 缓存</td>
+    </tr>
+    <tr>
+      <td>GET /random-name</td>
+      <td><span class="badge b-hit">L1</span></td>
+      <td><span class="badge b-ttl">∞</span></td>
+      <td><code>names:pool</code></td>
+      <td>启动时预热，永不失效</td>
+    </tr>
+  </table>
+
+  <div class="callout info">
+    <div class="ci">💡</div>
+    <div>
+      <strong style="color:var(--accent)">view_count 批量写入设计</strong>
+      浏览量是写入最频繁的字段。方案：每次 GET 文章时将 ID 写入一个内存 <code>map[uint]int64</code>（计数器），后台 goroutine 每 30 秒批量执行 <code>UPDATE articles SET view_count = view_count + N WHERE id = ?</code>，将 SQLite 写锁竞争降低约 30 倍。
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     §3 升级后架构图
+══════════════════════════════════════════════════ -->
+<section class="section" id="new-arch">
+  <h2 class="st"><span class="num">§ 3</span> 升级后完整架构图</h2>
+
+  <div class="arch">
+    <!-- 客户端 -->
+    <div class="arch-row">
+      <div class="abox bl"><div class="al">浏览器</div><div class="as">读者 / 访客</div></div>
+      <div class="abox pk"><div class="al">Admin Panel</div><div class="as">管理员浏览器</div></div>
+    </div>
+    <div class="arrow">HTTPS · :443</div>
+    <!-- Nginx -->
+    <div class="arch-row">
+      <div class="abox gr"><div class="al">Nginx</div><div class="as">反代 + 静态托管 + TLS</div></div>
+    </div>
+    <div class="arch-row" style="margin-top:6px">
+      <div class="abox gr" style="min-width:130px"><div class="al">/ 静态资源</div><div class="as">Astro build 产物</div></div>
+      <div class="abox pk" style="min-width:130px"><div class="al">/admin/*</div><div class="as">Admin SPA 产物</div></div>
+      <div class="abox gr" style="min-width:130px"><div class="al">/api/v1/*</div><div class="as">proxy → :8080</div></div>
+    </div>
+    <div class="asep"><span>Go 服务边界</span></div>
+    <!-- HTTP 响应缓存 -->
+    <div class="arch-row">
+      <div class="abox am new-badge" style="min-width:360px"><div class="al">HTTP 响应缓存中间件（gin-cache）</div><div class="as">L1：路由级缓存 · 5min TTL</div></div>
+    </div>
+    <div class="arrow">Cache Miss → 继续</div>
+    <!-- Gin Router -->
+    <div class="arch-row">
+      <div class="abox pk"><div class="al">Public API</div><div class="as">/api/v1/*</div></div>
+      <div class="abox pp"><div class="al">Auth API</div><div class="as">/api/v1/auth/*</div></div>
+      <div class="abox or new-badge"><div class="al">Admin API</div><div class="as">/api/admin/v1/*</div></div>
+    </div>
+    <div class="arrow">Handler 分发</div>
+    <!-- 分层 -->
+    <div class="arch-row">
+      <div class="abox pk"><div class="al">Handler</div><div class="as">请求 / 响应</div></div>
+      <div style="display:flex;align-items:center;color:var(--muted);padding:0 6px;font-size:14px">→</div>
+      <div class="abox pp"><div class="al">Service</div><div class="as">业务逻辑</div></div>
+      <div style="display:flex;align-items:center;color:var(--muted);padding:0 6px;font-size:14px">→</div>
+      <div class="abox am new-badge"><div class="al">Cache 层</div><div class="as">L2 ristretto</div></div>
+      <div style="display:flex;align-items:center;color:var(--muted);padding:0 6px;font-size:14px">→</div>
+      <div class="abox bl"><div class="al">Repository</div><div class="as">GORM</div></div>
+    </div>
+    <div class="arrow">Cache-Hit 短路 / Miss 穿透 + 回填</div>
+    <!-- 存储 -->
+    <div class="arch-row">
+      <div class="abox gr"><div class="al">SQLite (dev)</div><div class="as">blog.db</div></div>
+      <div class="abox gr"><div class="al">PostgreSQL (prod)</div><div class="as">DSN 切换</div></div>
+      <div class="abox am new-badge"><div class="al">ristretto</div><div class="as">进程内 LRU/LFU 缓存</div></div>
+    </div>
+    <div class="asep"><span>后台管理系统（新增）</span></div>
+    <!-- Admin -->
+    <div class="arch-row">
+      <div class="abox or" style="min-width:200px"><div class="al">Admin Panel（Vue 3 + Vite）</div><div class="as">独立 SPA · /admin/*</div></div>
+    </div>
+    <div class="arch-row" style="margin-top:6px">
+      <div class="abox" style="min-width:120px"><div class="al">文章管理</div><div class="as">CRUD + Markdown</div></div>
+      <div class="abox" style="min-width:120px"><div class="al">评论管理</div><div class="as">审核 / 删除</div></div>
+      <div class="abox" style="min-width:120px"><div class="al">数据看板</div><div class="as">访问量 / 趋势</div></div>
+      <div class="abox" style="min-width:120px"><div class="al">媒体管理</div><div class="as">图片上传</div></div>
+    </div>
+  </div>
+
+  <h3 class="sub" id="new-layers">升级后分层架构（新增 Cache 层）</h3>
+  <div class="layers">
+    <div class="layer lh">
+      <div class="ll">Handler 层</div>
+      <div class="ld">HTTP 请求解析、参数 binding、响应格式化。<strong>新增</strong>：统一 error handler 中间件，不再各自 return Fail()。</div>
+      <div class="lf">handler/*.go</div>
+    </div>
+    <div class="layer-arrow">↓ interface 依赖注入</div>
+    <div class="layer ls">
+      <div class="ll">Service 层</div>
+      <div class="ld">业务规则、事务协调。<strong>新增</strong>：写操作后主动调用 CacheService.Invalidate() 失效相关缓存。</div>
+      <div class="lf">service/*.go</div>
+    </div>
+    <div class="layer-arrow">↓ 新增缓存短路</div>
+    <div class="layer lc">
+      <div class="ll">Cache 层 ✨NEW</div>
+      <div class="ld">统一缓存抽象接口（Get/Set/Del/Flush），底层 ristretto 实现。Service 层通过此层读缓存，Miss 时穿透到 Repository 并回填。</div>
+      <div class="lf">cache/*.go</div>
+    </div>
+    <div class="layer-arrow">↓ Cache Miss 穿透</div>
+    <div class="layer lr">
+      <div class="ll">Repository 层</div>
+      <div class="ld">GORM 查询封装，保持不变。缓存逻辑完全由上层 Cache 层持有，Repository 不感知缓存。</div>
+      <div class="lf">repository/*.go</div>
+    </div>
+    <div class="layer-arrow">↓ GORM ORM</div>
+    <div class="layer lm">
+      <div class="ll">Model 层</div>
+      <div class="ld">GORM struct 定义，TableName()，关联关系。不变。</div>
+      <div class="lf">model/*.go</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     §4 缓存实现代码
+══════════════════════════════════════════════════ -->
+<section class="section" id="cache-code">
+  <h2 class="st"><span class="num">§ 4</span> 缓存实现代码</h2>
+
+  <h3 class="sub">internal/cache/cache.go — 缓存抽象接口</h3>
+  <pre><span class="lang">go</span><span class="k">package</span> cache
+
+<span class="k">import</span> (
+    <span class="s">"time"</span>
+    <span class="s">"github.com/dgraph-io/ristretto"</span>
+)
+
+<span class="c">// Store 是缓存层的统一接口，方便 mock 测试</span>
+<span class="k">type</span> Store <span class="k">interface</span> {
+    Get(key string) (any, bool)
+    Set(key string, val any, ttl time.Duration) bool
+    Del(key string)
+    DelByPrefix(prefix string)  <span class="c">// 失效某类缓存（如某文章所有分页）</span>
+}
+
+<span class="k">type</span> ristrettoStore <span class="k">struct</span>{ r *ristretto.Cache }
+
+<span class="k">func</span> <span class="n">New</span>() (Store, error) {
+    r, err := ristretto.NewCache(&ristretto.Config{
+        NumCounters: <span class="v">1e5</span>,         <span class="c">// 跟踪 10 万条 key 频率</span>
+        MaxCost:     <span class="v">100</span> << <span class="v">20</span>,   <span class="c">// 最大 100 MB</span>
+        BufferItems: <span class="v">64</span>,
+    })
+    <span class="k">if</span> err != <span class="k">nil</span> { <span class="k">return nil</span>, err }
+    <span class="k">return</span> &ristrettoStore{r: r}, <span class="k">nil</span>
+}
+
+<span class="k">func</span> (s *ristrettoStore) <span class="n">Get</span>(key string) (any, bool) {
+    <span class="k">return</span> s.r.Get(key)
+}
+<span class="k">func</span> (s *ristrettoStore) <span class="n">Set</span>(key string, val any, ttl time.Duration) bool {
+    cost := <span class="k">int64</span>(<span class="v">1</span>)
+    <span class="k">return</span> s.r.SetWithTTL(key, val, cost, ttl)
+}
+<span class="k">func</span> (s *ristrettoStore) <span class="n">Del</span>(key string) { s.r.Del(key) }
+<span class="k">func</span> (s *ristrettoStore) <span class="n">DelByPrefix</span>(prefix string) {
+    <span class="c">// ristretto 不支持前缀删除，用版本号方案：</span>
+    <span class="c">// 维护一个 map[prefix]version，Get 时拼接版本，失效时版本+1</span>
+    s.r.Del(prefix + ":__ver__")
+}</pre>
+
+  <h3 class="sub">internal/cache/keys.go — Key 常量管理</h3>
+  <pre><span class="lang">go</span><span class="k">package</span> cache
+
+<span class="k">import</span> <span class="s">"fmt"</span>
+
+<span class="k">const</span> (
+    PfxArticleList    = <span class="s">"articles:list"</span>
+    PfxArticleDetail  = <span class="s">"article:detail"</span>
+    PfxCommentList    = <span class="s">"article:comments"</span>
+    KeySiteStats      = <span class="s">"site:stats"</span>
+    KeyNamesPool      = <span class="s">"names:pool"</span>
+    PfxViewPending    = <span class="s">"view:pending"</span>
+)
+
+<span class="k">func</span> <span class="n">ArticleListKey</span>(page, limit int, cat, q string) string {
+    <span class="k">return</span> fmt.Sprintf(<span class="s">"%s:p%d:l%d:c%s:q%s"</span>, PfxArticleList, page, limit, cat, q)
+}
+<span class="k">func</span> <span class="n">ArticleDetailKey</span>(id uint) string {
+    <span class="k">return</span> fmt.Sprintf(<span class="s">"%s:%d"</span>, PfxArticleDetail, id)
+}
+<span class="k">func</span> <span class="n">CommentListKey</span>(articleID uint, page int) string {
+    <span class="k">return</span> fmt.Sprintf(<span class="s">"%s:%d:p%d"</span>, PfxCommentList, articleID, page)
+}</pre>
+
+  <h3 class="sub">internal/service/article.go — 缓存集成示例</h3>
+  <pre><span class="lang">go</span><span class="k">type</span> ArticleService <span class="k">struct</span> {
+    repo  repository.ArticleRepo
+    cache cache.Store
+}
+
+<span class="k">func</span> (s *ArticleService) <span class="n">GetByID</span>(id uint) (*model.Article, error) {
+    key := cache.ArticleDetailKey(id)
+
+    <span class="c">// 1. 读缓存</span>
+    <span class="k">if</span> val, ok := s.cache.Get(key); ok {
+        article := val.(*model.Article)
+        go s.incrViewAsync(id)   <span class="c">// 异步累加浏览量</span>
+        <span class="k">return</span> article, <span class="k">nil</span>
+    }
+
+    <span class="c">// 2. 缓存 Miss → 读 DB</span>
+    article, err := s.repo.GetByID(id)
+    <span class="k">if</span> err != <span class="k">nil</span> { <span class="k">return nil</span>, err }
+
+    <span class="c">// 3. 回填缓存（10 分钟 TTL）</span>
+    s.cache.Set(key, article, <span class="v">10</span>*time.Minute)
+    go s.incrViewAsync(id)
+    <span class="k">return</span> article, <span class="k">nil</span>
+}
+
+<span class="k">func</span> (s *ArticleService) <span class="n">Update</span>(id uint, req *dto.UpdateArticleReq) error {
+    err := s.repo.Update(id, req)
+    <span class="k">if</span> err != <span class="k">nil</span> { <span class="k">return</span> err }
+
+    <span class="c">// 主动失效：文章详情 + 所有列表缓存</span>
+    s.cache.Del(cache.ArticleDetailKey(id))
+    s.cache.DelByPrefix(cache.PfxArticleList)   <span class="c">// 列表页面全部失效</span>
+    s.cache.Del(cache.KeySiteStats)
+    <span class="k">return nil</span>
+}</pre>
+
+  <h3 class="sub">internal/cache/viewcount.go — 批量写入 view_count</h3>
+  <pre><span class="lang">go</span><span class="k">package</span> cache
+
+<span class="k">import</span> (
+    <span class="s">"sync"</span>; <span class="s">"time"</span>; <span class="s">"context"</span>
+    <span class="s">"gorm.io/gorm"</span>
+    <span class="s">"github.com/yourname/hoshizora-blog/internal/model"</span>
+)
+
+<span class="k">type</span> ViewCounter <span class="k">struct</span> {
+    mu      sync.Mutex
+    pending map[uint]int64
+    db      *gorm.DB
+}
+
+<span class="k">func</span> <span class="n">NewViewCounter</span>(db *gorm.DB) *ViewCounter {
+    vc := &ViewCounter{pending: make(map[uint]int64), db: db}
+    go vc.flusher()
+    <span class="k">return</span> vc
+}
+
+<span class="k">func</span> (vc *ViewCounter) <span class="n">Incr</span>(articleID uint) {
+    vc.mu.Lock()
+    vc.pending[articleID]++
+    vc.mu.Unlock()
+}
+
+<span class="k">func</span> (vc *ViewCounter) <span class="n">flusher</span>() {
+    ticker := time.NewTicker(<span class="v">30</span> * time.Second)
+    <span class="k">for range</span> ticker.C {
+        vc.mu.Lock()
+        snap := vc.pending
+        vc.pending = make(map[uint]int64)
+        vc.mu.Unlock()
+
+        <span class="c">// 批量写入，每个 ID 一条 SQL</span>
+        <span class="k">for</span> id, n := <span class="k">range</span> snap {
+            vc.db.Model(&model.Article{}).
+                Where(<span class="s">"id = ?"</span>, id).
+                UpdateColumn(<span class="s">"view_count"</span>, gorm.Expr(<span class="s">"view_count + ?"</span>, n))
+        }
+    }
+}</pre>
+
+  <h3 class="sub">go.mod 新增依赖</h3>
+  <pre><span class="lang">go</span><span class="k">require</span> (
+    <span class="c">// ...原有依赖...</span>
+    github.com/dgraph-io/ristretto <span class="v">v0.1.1</span>   <span class="c">// 进程内缓存</span>
+    github.com/gin-contrib/cache    <span class="v">v1.1.0</span>   <span class="c">// HTTP 响应缓存中间件</span>
+)</pre>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     §5 后台管理系统
+══════════════════════════════════════════════════ -->
+<section class="section" id="admin-overview">
+  <h2 class="st"><span class="num">§ 5</span> 后台管理系统设计概览 <span class="pill pill-pink" style="font-size:9px;margin-left:6px">NEW</span></h2>
+
+  <p class="prose">后台管理系统作为独立的 SPA 部署，通过 Nginx 挂载在 <code>/admin/*</code> 路径，访问 Admin API（<code>/api/admin/v1/*</code>）。技术选型与博客前端完全隔离，保持各自独立演进。</p>
+
+  <div class="cards">
+    <div class="card c-or">
+      <div class="ci">⚡</div>
+      <div class="cn">技术选型</div>
+      <div class="cd">Vue 3 + Vite + Pinia + Vue Router。不用 Astro——管理后台是纯交互应用，不需要 SSG/SSR。</div>
+    </div>
+    <div class="card c-or">
+      <div class="ci">🎨</div>
+      <div class="cn">UI 框架</div>
+      <div class="cd">Naive UI 或 Element Plus（可选）。提供完整的表格、表单、上传组件，无需从零造轮子。</div>
+    </div>
+    <div class="card c-or">
+      <div class="ci">🔒</div>
+      <div class="cn">权限隔离</div>
+      <div class="cd">Admin API 路由独立，JWT payload 含 is_admin 字段，中间件强制验证。前后端双重校验。</div>
+    </div>
+    <div class="card c-or">
+      <div class="ci">📝</div>
+      <div class="cn">Markdown 编辑器</div>
+      <div class="cd">集成 Vditor（开源 Markdown 编辑器）或 @bytemd/vue-next，支持即时预览和图片上传。</div>
+    </div>
+    <div class="card c-bl">
+      <div class="ci">📊</div>
+      <div class="cn">数据看板</div>
+      <div class="cd">ECharts / Chart.js 渲染访问量趋势、分类占比、热门文章排行。数据来自 Admin API。</div>
+    </div>
+    <div class="card c-bl">
+      <div class="ci">🗂️</div>
+      <div class="cn">部署方式</div>
+      <div class="cd"><code>npm run build</code> 产物放入 <code>web/admin/</code>，Nginx 通过 <code>location /admin</code> 独立托管。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §6 Admin UI -->
+<section class="section" id="admin-ui">
+  <h2 class="st"><span class="num">§ 6</span> Admin Panel UI 原型</h2>
+
+  <h3 class="sub">管理后台界面结构</h3>
+  <div class="admin-mockup">
+    <div class="mockup-header">
+      <div class="mockup-dot" style="background:#ff5f57"></div>
+      <div class="mockup-dot" style="background:#febc2e"></div>
+      <div class="mockup-dot" style="background:#28c840"></div>
+      <div class="mockup-title">admin.yourdomain.com/admin/</div>
+    </div>
+    <div class="mockup-body">
+      <!-- Sidebar -->
+      <div class="mockup-sb">
+        <div class="msb-logo">✦ 星光后台</div>
+        <div class="msb-label">内容管理</div>
+        <div class="msb-item active"><span class="ico">▦</span> 数据看板</div>
+        <div class="msb-item"><span class="ico">✏</span> 文章管理</div>
+        <div class="msb-item"><span class="ico">💬</span> 评论管理</div>
+        <div class="msb-item"><span class="ico">🏷</span> 分类标签</div>
+        <div class="msb-label">系统</div>
+        <div class="msb-item"><span class="ico">🖼</span> 媒体库</div>
+        <div class="msb-item"><span class="ico">👤</span> 用户管理</div>
+        <div class="msb-item"><span class="ico">⚙</span> 站点设置</div>
+      </div>
+      <!-- Content -->
+      <div class="mockup-content">
+        <div class="mc-header">
+          <div class="mc-title">数据看板</div>
+          <button class="mc-btn">+ 新建文章</button>
+        </div>
+        <div class="mc-stats">
+          <div class="mcs">
+            <div class="mcs-v">42</div>
+            <div class="mcs-l">文章总数</div>
+            <div class="mcs-d">↑ 3 本周</div>
+          </div>
+          <div class="mcs">
+            <div class="mcs-v">12,847</div>
+            <div class="mcs-l">累计阅读</div>
+            <div class="mcs-d">↑ 1.2k 本周</div>
+          </div>
+          <div class="mcs">
+            <div class="mcs-v">318</div>
+            <div class="mcs-l">评论数</div>
+            <div class="mcs-d">↑ 24 本周</div>
+          </div>
+          <div class="mcs">
+            <div class="mcs-v">5</div>
+            <div class="mcs-l">待审评论</div>
+            <div class="mcs-d" style="color:#f87171">需处理</div>
+          </div>
+        </div>
+        <table class="mc-table">
+          <tr><th>文章标题</th><th>分类</th><th>状态</th><th>阅读</th><th>创建日期</th></tr>
+          <tr>
+            <td>致那些陪我看星星的人们</td>
+            <td><span style="color:var(--muted)">life</span></td>
+            <td><span class="st-chip st-pub">published</span></td>
+            <td style="color:var(--muted)">2,341</td>
+            <td style="color:var(--muted)">2025-05-01</td>
+          </tr>
+          <tr>
+            <td>Go 并发模式实战备忘录</td>
+            <td><span style="color:var(--muted)">tech</span></td>
+            <td><span class="st-chip st-pub">published</span></td>
+            <td style="color:var(--muted)">1,872</td>
+            <td style="color:var(--muted)">2025-04-28</td>
+          </tr>
+          <tr>
+            <td>【草稿】夏日祭回忆录</td>
+            <td><span style="color:var(--muted)">life</span></td>
+            <td><span class="st-chip st-dft">draft</span></td>
+            <td style="color:var(--muted)">—</td>
+            <td style="color:var(--muted)">2025-05-10</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">页面模块清单</h3>
+  <table>
+    <tr><th>页面</th><th>路由</th><th>核心功能</th><th>关键组件</th></tr>
+    <tr>
+      <td>数据看板</td>
+      <td><code>/admin/</code></td>
+      <td>统计卡片、访问趋势折线图、热门文章排行、最新评论</td>
+      <td>ECharts LineChart、StatCard</td>
+    </tr>
+    <tr>
+      <td>文章列表</td>
+      <td><code>/admin/articles</code></td>
+      <td>分页表格、状态筛选、批量删除、快速编辑状态</td>
+      <td>DataTable、StatusBadge</td>
+    </tr>
+    <tr>
+      <td>文章编辑</td>
+      <td><code>/admin/articles/new</code><br><code>/admin/articles/:id/edit</code></td>
+      <td>Markdown 编辑器（实时预览）、封面渐变选择器、分类/标签、发布/存草稿</td>
+      <td>Vditor、GradientPicker</td>
+    </tr>
+    <tr>
+      <td>评论管理</td>
+      <td><code>/admin/comments</code></td>
+      <td>列表展示、通过/拒绝审核、批量删除、关键词搜索</td>
+      <td>CommentRow、BulkAction</td>
+    </tr>
+    <tr>
+      <td>媒体库</td>
+      <td><code>/admin/media</code></td>
+      <td>图片上传（拖拽）、列表/网格视图、复制 URL、删除</td>
+      <td>DropZone、MediaGrid</td>
+    </tr>
+    <tr>
+      <td>站点设置</td>
+      <td><code>/admin/settings</code></td>
+      <td>博客名称、描述、看板娘配置、弹幕开关、SEO meta</td>
+      <td>SettingsForm、Toggle</td>
+    </tr>
+  </table>
+</section>
+
+<!-- §7 Admin API -->
+<section class="section" id="admin-api">
+  <h2 class="st"><span class="num">§ 7</span> Admin API 设计 <span class="pill pill-pink" style="font-size:9px;margin-left:6px">NEW</span></h2>
+
+  <p class="prose">Admin API 与 Public API 路由前缀完全分离，统一通过 <code>middleware.AdminOnly()</code> 强制鉴权，避免误放行。</p>
+
+  <table>
+    <tr><th>路径</th><th>方法</th><th>描述</th></tr>
+    <tr>
+      <td><code>/api/admin/v1/dashboard</code></td>
+      <td><span class="badge b-get">GET</span></td>
+      <td>看板统计（文章数、阅读量、评论数、待审数、7日趋势）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/articles</code></td>
+      <td><span class="badge b-get">GET</span></td>
+      <td>文章列表（含 draft，支持 ?status=draft|published）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/articles</code></td>
+      <td><span class="badge b-post">POST</span></td>
+      <td>创建文章（同 Public，路由归 Admin 组）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/articles/:id</code></td>
+      <td><span class="badge b-put">PUT</span></td>
+      <td>更新文章，同时主动失效缓存</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/articles/:id</code></td>
+      <td><span class="badge b-del">DELETE</span></td>
+      <td>删除文章（级联）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/articles/batch-delete</code></td>
+      <td><span class="badge b-post">POST</span></td>
+      <td>批量删除（body: {ids: [1,2,3]}）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/comments</code></td>
+      <td><span class="badge b-get">GET</span></td>
+      <td>全站评论列表（含 pending 状态，支持 ?status=pending）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/comments/:id/approve</code></td>
+      <td><span class="badge b-post">POST</span></td>
+      <td>审核通过评论</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/comments/:id</code></td>
+      <td><span class="badge b-del">DELETE</span></td>
+      <td>删除评论</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/media/upload</code></td>
+      <td><span class="badge b-post">POST</span></td>
+      <td>图片上传（multipart/form-data），返回 CDN URL</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/media</code></td>
+      <td><span class="badge b-get">GET</span></td>
+      <td>媒体文件列表</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/media/:id</code></td>
+      <td><span class="badge b-del">DELETE</span></td>
+      <td>删除媒体文件</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/settings</code></td>
+      <td><span class="badge b-get">GET</span></td>
+      <td>读取站点配置（存 SQLite settings 表）</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/settings</code></td>
+      <td><span class="badge b-put">PUT</span></td>
+      <td>更新站点配置</td>
+    </tr>
+    <tr>
+      <td><code>/api/admin/v1/stats/trend</code></td>
+      <td><span class="badge b-get">GET</span></td>
+      <td>访问量趋势（?days=7|30，按天聚合）</td>
+    </tr>
+  </table>
+
+  <h3 class="sub">Admin 路由注册代码</h3>
+  <pre><span class="lang">go</span><span class="c">// cmd/server/main.go 中新增 admin 路由组</span>
+adminH    := handler.NewAdminHandler(db, cache)
+dashboardH := handler.NewDashboardHandler(db)
+
+<span class="n">admin</span> := r.Group(<span class="s">"/api/admin/v1"</span>)
+admin.Use(
+    middleware.JWTAuth(cfg.JWTSecret),
+    middleware.AdminOnly(),          <span class="c">// 检查 JWT claims.IsAdmin == true</span>
+    middleware.RateLimit(<span class="v">30</span>, <span class="v">5</span>),    <span class="c">// Admin 接口更严格限流</span>
+)
+{
+    <span class="c">// 看板</span>
+    admin.GET(<span class="s">"/dashboard"</span>, dashboardH.Overview)
+    admin.GET(<span class="s">"/stats/trend"</span>, dashboardH.Trend)
+
+    <span class="c">// 文章</span>
+    admin.GET(<span class="s">"/articles"</span>,             adminH.ListArticles)
+    admin.POST(<span class="s">"/articles"</span>,            adminH.CreateArticle)
+    admin.PUT(<span class="s">"/articles/:id"</span>,        adminH.UpdateArticle)
+    admin.DELETE(<span class="s">"/articles/:id"</span>,     adminH.DeleteArticle)
+    admin.POST(<span class="s">"/articles/batch-delete"</span>, adminH.BatchDelete)
+
+    <span class="c">// 评论</span>
+    admin.GET(<span class="s">"/comments"</span>,            adminH.ListComments)
+    admin.POST(<span class="s">"/comments/:id/approve"</span>, adminH.ApproveComment)
+    admin.DELETE(<span class="s">"/comments/:id"</span>,     adminH.DeleteComment)
+
+    <span class="c">// 媒体</span>
+    admin.POST(<span class="s">"/media/upload"</span>,       adminH.UploadMedia)
+    admin.GET(<span class="s">"/media"</span>,              adminH.ListMedia)
+    admin.DELETE(<span class="s">"/media/:id"</span>,        adminH.DeleteMedia)
+
+    <span class="c">// 设置</span>
+    admin.GET(<span class="s">"/settings"</span>,           adminH.GetSettings)
+    admin.PUT(<span class="s">"/settings"</span>,           adminH.UpdateSettings)
+}</pre>
+</section>
+
+<!-- §8 Admin 目录结构 -->
+<section class="section" id="admin-dir">
+  <h2 class="st"><span class="num">§ 8</span> 完整目录结构（含后台）</h2>
+
+  <h3 class="sub">后端新增目录</h3>
+  <pre><span class="lang">go</span>blog-backend/
+├── internal/
+│   ├── <span class="g">cache/</span>                    <span class="c">← 新增</span>
+│   │   ├── <span class="g">cache.go</span>              <span class="c"># Store 接口 + ristretto 实现</span>
+│   │   ├── <span class="g">keys.go</span>               <span class="c"># Key 常量 + 生成函数</span>
+│   │   └── <span class="g">viewcount.go</span>          <span class="c"># 浏览量批量写入 goroutine</span>
+│   ├── handler/
+│   │   ├── article.go
+│   │   ├── comment.go
+│   │   ├── auth.go
+│   │   ├── like.go
+│   │   ├── misc.go
+│   │   ├── <span class="g">admin.go</span>              <span class="c">← 新增：Admin 通用处理器</span>
+│   │   └── <span class="g">dashboard.go</span>          <span class="c">← 新增：看板数据</span>
+│   ├── model/
+│   │   ├── article.go
+│   │   ├── comment.go             <span class="c"># 新增 status 字段（pending/approved）</span>
+│   │   ├── user.go
+│   │   ├── like.go
+│   │   ├── bookmark.go
+│   │   ├── <span class="g">media.go</span>              <span class="c">← 新增：媒体文件记录</span>
+│   │   └── <span class="g">settings.go</span>           <span class="c">← 新增：站点设置 KV 表</span>
+│   └── middleware/
+│       ├── auth.go
+│       ├── cors.go
+│       ├── rate_limit.go
+│       └── <span class="g">error_handler.go</span>      <span class="c">← 新增：统一错误处理</span>
+├── <span class="g">web/</span>
+│   ├── dist/                      <span class="c"># 博客前端产物</span>
+│   └── <span class="g">admin/</span>                    <span class="c">← 新增：后台产物目录</span>
+└── migrations/
+    ├── 001_init.sql
+    └── <span class="g">002_admin.sql</span>             <span class="c">← 新增：media + settings 表</span></pre>
+
+  <h3 class="sub">后台前端目录 blog-admin/</h3>
+  <pre><span class="lang">vue</span><span class="g">blog-admin/</span>                    <span class="c">← 独立 Vue 3 项目</span>
+├── src/
+│   ├── <span class="g">views/</span>
+│   │   ├── Dashboard.vue          <span class="c"># 数据看板（ECharts）</span>
+│   │   ├── articles/
+│   │   │   ├── ArticleList.vue    <span class="c"># 文章列表页</span>
+│   │   │   └── ArticleEdit.vue    <span class="c"># 创建/编辑（Vditor）</span>
+│   │   ├── comments/
+│   │   │   └── CommentList.vue    <span class="c"># 评论审核</span>
+│   │   ├── media/
+│   │   │   └── MediaLibrary.vue   <span class="c"># 媒体库</span>
+│   │   └── settings/
+│   │       └── SiteSettings.vue   <span class="c"># 站点配置</span>
+│   ├── <span class="g">components/</span>
+│   │   ├── StatCard.vue           <span class="c"># 统计卡片</span>
+│   │   ├── DataTable.vue          <span class="c"># 通用分页表格</span>
+│   │   ├── GradientPicker.vue     <span class="c"># 封面渐变选择器</span>
+│   │   ├── MediaUpload.vue        <span class="c"># 拖拽上传区域</span>
+│   │   └── ConfirmDialog.vue      <span class="c"># 删除确认弹窗</span>
+│   ├── <span class="g">stores/</span>
+│   │   ├── auth.ts                <span class="c"># JWT 存储 + 登录状态</span>
+│   │   ├── articles.ts            <span class="c"># 文章列表状态</span>
+│   │   └── settings.ts            <span class="c"># 站点配置状态</span>
+│   ├── <span class="g">api/</span>
+│   │   ├── client.ts              <span class="c"># axios 实例 + 拦截器（自动加 token）</span>
+│   │   ├── articles.ts            <span class="c"># 文章相关 API 调用</span>
+│   │   ├── comments.ts
+│   │   ├── media.ts
+│   │   └── dashboard.ts
+│   ├── router/
+│   │   └── index.ts               <span class="c"># 路由守卫（未登录 → /admin/login）</span>
+│   └── layouts/
+│       └── AdminLayout.vue        <span class="c"># 侧边栏 + 顶栏布局框架</span>
+├── vite.config.ts
+└── package.json</pre>
+</section>
+
+<!-- §9 核心代码 -->
+<section class="section" id="admin-code">
+  <h2 class="st"><span class="num">§ 9</span> Admin 核心代码实现</h2>
+
+  <h3 class="sub">internal/handler/dashboard.go</h3>
+  <pre><span class="lang">go</span><span class="k">type</span> DashboardOverview <span class="k">struct</span> {
+    TotalArticles  int64             <span class="s">`json:"total_articles"`</span>
+    TotalViews     int64             <span class="s">`json:"total_views"`</span>
+    TotalComments  int64             <span class="s">`json:"total_comments"`</span>
+    PendingComments int64            <span class="s">`json:"pending_comments"`</span>
+    TopArticles    []ArticleStat     <span class="s">`json:"top_articles"`</span>
+    RecentComments []model.Comment   <span class="s">`json:"recent_comments"`</span>
+}
+
+<span class="k">func</span> (h *DashboardHandler) <span class="n">Overview</span>(c *gin.Context) {
+    <span class="k">var</span> overview DashboardOverview
+
+    h.db.Model(&model.Article{}).Count(&overview.TotalArticles)
+    h.db.Model(&model.Article{}).Select(<span class="s">"SUM(view_count)"</span>).Scan(&overview.TotalViews)
+    h.db.Model(&model.Comment{}).Count(&overview.TotalComments)
+    h.db.Model(&model.Comment{}).Where(<span class="s">"status = 'pending'"</span>).Count(&overview.PendingComments)
+    h.db.Model(&model.Article{}).
+        Select(<span class="s">"id, title, view_count, like_count"</span>).
+        Order(<span class="s">"view_count DESC"</span>).Limit(<span class="v">5</span>).Scan(&overview.TopArticles)
+    h.db.Order(<span class="s">"created_at DESC"</span>).Limit(<span class="v">5</span>).Find(&overview.RecentComments)
+
+    response.OK(c, overview)
+}
+
+<span class="k">func</span> (h *DashboardHandler) <span class="n">Trend</span>(c *gin.Context) {
+    days, _ := strconv.Atoi(c.DefaultQuery(<span class="s">"days"</span>, <span class="s">"7"</span>))
+    <span class="c">// 按天聚合访问量（需要 page_views 表或从 view_count 差值计算）</span>
+    <span class="k">var</span> trend []DayCount
+    h.db.Raw(<span class="s">`
+        SELECT DATE(created_at) as day, COUNT(*) as count
+        FROM page_views
+        WHERE created_at >= DATE('now', ?)
+        GROUP BY day ORDER BY day
+    `</span>, fmt.Sprintf(<span class="s">"-%d days"</span>, days)).Scan(&trend)
+    response.OK(c, trend)
+}</pre>
+
+  <h3 class="sub">src/api/client.ts — axios 拦截器</h3>
+  <pre><span class="lang">ts</span><span class="k">import</span> axios <span class="k">from</span> <span class="s">'axios'</span>;
+<span class="k">import</span> { useAuthStore } <span class="k">from</span> <span class="s">'../stores/auth'</span>;
+<span class="k">import</span> router <span class="k">from</span> <span class="s">'../router'</span>;
+
+<span class="k">export const</span> client = axios.create({
+  baseURL: <span class="s">'/api/admin/v1'</span>,
+  timeout: <span class="v">10000</span>,
+});
+
+<span class="c">// 请求拦截：自动附加 JWT</span>
+client.interceptors.request.use(config => {
+  <span class="k">const</span> token = useAuthStore().token;
+  <span class="k">if</span> (token) config.headers.Authorization = `Bearer ${token}`;
+  <span class="k">return</span> config;
+});
+
+<span class="c">// 响应拦截：401 自动跳登录，500 统一 toast</span>
+client.interceptors.response.use(
+  res => res.data,
+  err => {
+    <span class="k">if</span> (err.response?.status === <span class="v">401</span>) {
+      useAuthStore().logout();
+      router.push(<span class="s">'/admin/login'</span>);
+    }
+    <span class="k">return</span> Promise.reject(err);
+  }
+);</pre>
+
+  <h3 class="sub">src/views/articles/ArticleEdit.vue（关键片段）</h3>
+  <pre><span class="lang">vue</span><span class="g">&lt;script</span> setup lang=<span class="s">"ts"</span><span class="g">&gt;</span>
+<span class="k">import</span> { ref, onMounted, onBeforeUnmount } <span class="k">from</span> <span class="s">'vue'</span>;
+<span class="k">import</span> Vditor <span class="k">from</span> <span class="s">'vditor'</span>;
+<span class="k">import</span> <span class="s">'vditor/dist/index.css'</span>;
+<span class="k">import</span> { client } <span class="k">from</span> <span class="s">'../../api/client'</span>;
+
+<span class="k">const</span> props = defineProps<{ id?: number }>();
+<span class="k">const</span> form = ref({ title: <span class="s">''</span>, category: <span class="s">'life'</span>, status: <span class="s">'draft'</span>, cover: <span class="s">''</span> });
+<span class="k">let</span> vd: Vditor;
+
+onMounted(async () => {
+  vd = new Vditor(<span class="s">'vditor-container'</span>, {
+    height: <span class="v">480</span>,
+    mode: <span class="s">'sv'</span>,          <span class="c">// 分屏预览</span>
+    upload: {
+      url: <span class="s">'/api/admin/v1/media/upload'</span>,
+      headers: { Authorization: `Bearer ${useAuthStore().token}` },
+    },
+  });
+
+  <span class="k">if</span> (props.id) {
+    <span class="k">const</span> { data } = <span class="k">await</span> client.get(`/articles/${props.id}`);
+    form.value = data;
+    vd.setValue(data.content);
+  }
+});
+
+onBeforeUnmount(() => vd?.destroy());
+
+<span class="k">async function</span> <span class="n">save</span>(status: <span class="s">'draft'</span> | <span class="s">'published'</span>) {
+  <span class="k">const</span> payload = { ...form.value, status, content: vd.getValue() };
+  props.id
+    ? <span class="k">await</span> client.put(`/articles/${props.id}`, payload)
+    : <span class="k">await</span> client.post(<span class="s">'/articles'</span>, payload);
+  router.push(<span class="s">'/admin/articles'</span>);
+}
+<span class="g">&lt;/script&gt;</span>
+
+<span class="g">&lt;template&gt;</span>
+  <span class="g">&lt;div</span> class=<span class="s">"edit-page"</span><span class="g">&gt;</span>
+    <span class="g">&lt;input</span> v-model=<span class="s">"form.title"</span> placeholder=<span class="s">"文章标题…"</span> class=<span class="s">"title-input"</span> <span class="g">/&gt;</span>
+    <span class="g">&lt;div</span> id=<span class="s">"vditor-container"</span><span class="g">/&gt;</span>
+    <span class="g">&lt;div</span> class=<span class="s">"actions"</span><span class="g">&gt;</span>
+      <span class="g">&lt;button</span> @click=<span class="s">"save('draft')"</span><span class="g">&gt;</span>存草稿<span class="g">&lt;/button&gt;</span>
+      <span class="g">&lt;button</span> @click=<span class="s">"save('published')"</span> class=<span class="s">"primary"</span><span class="g">&gt;</span>发布<span class="g">&lt;/button&gt;</span>
+    <span class="g">&lt;/div&gt;</span>
+  <span class="g">&lt;/div&gt;</span>
+<span class="g">&lt;/template&gt;</span></pre>
+
+  <h3 class="sub">internal/middleware/error_handler.go — 统一错误处理</h3>
+  <pre><span class="lang">go</span><span class="c">// 替代分散的 return Fail()，集中处理业务错误</span>
+<span class="k">type</span> AppError <span class="k">struct</span> {
+    Code    int
+    Message string
+}
+<span class="k">func</span> (e *AppError) <span class="n">Error</span>() string { <span class="k">return</span> e.Message }
+
+<span class="c">// 在 handler 中：return nil, &AppError{Code: 404, Message: "文章不存在"}</span>
+<span class="c">// 中间件统一捕获：</span>
+<span class="k">func</span> <span class="n">ErrorHandler</span>() gin.HandlerFunc {
+    <span class="k">return func</span>(c *gin.Context) {
+        c.Next()
+        <span class="k">for</span> _, err := <span class="k">range</span> c.Errors {
+            <span class="k">var</span> ae *AppError
+            <span class="k">if</span> errors.As(err.Err, &ae) {
+                c.JSON(ae.Code, response.Response[any]{Code: ae.Code, Message: ae.Message})
+            } <span class="k">else</span> {
+                <span class="c">// 未知错误：500，不暴露内部信息</span>
+                c.JSON(<span class="v">500</span>, response.Response[any]{Code: <span class="v">500</span>, Message: <span class="s">"服务器内部错误"</span>})
+            }
+        }
+    }
+}</pre>
+</section>
+
+<!-- §10 新 docker-compose -->
+<section class="section" id="new-compose">
+  <h2 class="st"><span class="num">§ 10</span> 生产就绪 docker-compose v2</h2>
+
+  <pre><span class="lang">yaml</span><span class="k">version</span>: <span class="s">'3.9'</span>
+
+<span class="k">services</span>:
+  <span class="n">app</span>:
+    <span class="k">build</span>: <span class="s">.</span>
+    <span class="k">container_name</span>: hoshizora-api
+    <span class="k">restart</span>: unless-stopped
+    <span class="k">environment</span>:
+      - <span class="v">GIN_MODE=release</span>
+      - <span class="v">PORT=8080</span>
+      - <span class="v">DB_DRIVER=sqlite</span>
+      - <span class="v">DB_PATH=/data/blog.db</span>
+      - <span class="v">JWT_SECRET=${JWT_SECRET}</span>
+      - <span class="v">JWT_EXPIRE_HOURS=72</span>
+      - <span class="v">CACHE_MAX_MB=100</span>         <span class="c"># ristretto 最大内存</span>
+      - <span class="v">VIEW_FLUSH_SEC=30</span>         <span class="c"># 浏览量批量写入间隔</span>
+      - <span class="v">UPLOAD_DIR=/data/media</span>    <span class="c"># 上传文件目录</span>
+    <span class="k">volumes</span>:
+      - <span class="s">./data:/data</span>
+    <span class="k">expose</span>:
+      - <span class="s">"8080"</span>
+    <span class="k">healthcheck</span>:
+      <span class="k">test</span>: [<span class="s">"CMD"</span>, <span class="s">"wget"</span>, <span class="s">"-qO-"</span>, <span class="s">"http://localhost:8080/api/v1/stats"</span>]
+      <span class="k">interval</span>: 30s
+      <span class="k">timeout</span>: 5s
+      <span class="k">retries</span>: 3
+
+  <span class="n">nginx</span>:
+    <span class="k">image</span>: nginx:1.25-alpine
+    <span class="k">container_name</span>: hoshizora-nginx
+    <span class="k">ports</span>:
+      - <span class="s">"80:80"</span>
+      - <span class="s">"443:443"</span>
+    <span class="k">volumes</span>:
+      - <span class="s">./nginx.conf:/etc/nginx/nginx.conf:ro</span>
+      - <span class="s">./web/dist:/usr/share/nginx/html:ro</span>
+      - <span class="s">./web/admin:/usr/share/nginx/admin:ro</span>  <span class="c"># Admin 产物</span>
+      - <span class="s">./data/media:/usr/share/nginx/media:ro</span>  <span class="c"># 媒体文件</span>
+      - <span class="s">./certs:/etc/nginx/certs:ro</span>
+    <span class="k">depends_on</span>:
+      app:
+        <span class="k">condition</span>: service_healthy
+
+  <span class="c"># 可选：定时备份 SQLite</span>
+  <span class="n">backup</span>:
+    <span class="k">image</span>: alpine:3.19
+    <span class="k">volumes</span>:
+      - <span class="s">./data:/data</span>
+      - <span class="s">./backups:/backups</span>
+    <span class="k">command</span>: |
+      sh -c "while true; do
+        cp /data/blog.db /backups/blog_$(date +%Y%m%d_%H%M).db
+        find /backups -name '*.db' -mtime +7 -delete
+        sleep 86400
+      done"
+    <span class="k">restart</span>: unless-stopped</pre>
+
+  <h3 class="sub">nginx.conf（含 Admin 路由）</h3>
+  <pre><span class="lang">nginx</span>server {
+    listen 443 ssl http2;
+    server_name yourdomain.com;
+
+    <span class="c"># Admin 后台（独立 SPA）</span>
+    location /admin {
+        alias /usr/share/nginx/admin;
+        try_files $uri $uri/ /admin/index.html;  <span class="c"># SPA 路由回退</span>
+    }
+
+    <span class="c"># 媒体文件直接静态服务（避免走 Go 处理）</span>
+    location /media/ {
+        alias /usr/share/nginx/media/;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    <span class="c"># Admin API</span>
+    location /api/admin/ {
+        proxy_pass http://app:8080;
+        proxy_set_header X-Real-IP $remote_addr;
+        <span class="c"># 文件上传需要关闭缓冲</span>
+        proxy_request_buffering off;
+        client_max_body_size 20m;
+    }
+
+    <span class="c"># 博客 API</span>
+    location /api/ {
+        proxy_pass http://app:8080;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    <span class="c"># 博客前端（Astro 产物）</span>
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /index.html;
+    }
+}</pre>
+
+  <h3 class="sub">数据库迁移 migrations/002_admin.sql</h3>
+  <pre><span class="lang">sql</span><span class="c">-- 评论新增审核状态</span>
+ALTER TABLE comments ADD COLUMN status TEXT DEFAULT <span class="s">'approved'</span>;
+
+<span class="c">-- 媒体文件记录</span>
+CREATE TABLE media (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename    TEXT NOT NULL,
+    url         TEXT NOT NULL,
+    mime_type   TEXT NOT NULL DEFAULT <span class="s">'image/jpeg'</span>,
+    size        INTEGER DEFAULT 0,
+    uploaded_by INTEGER REFERENCES users(id),
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="c">-- 站点设置 KV 表</span>
+CREATE TABLE settings (
+    key         TEXT PRIMARY KEY,
+    value       TEXT NOT NULL,
+    updated_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="c">-- 预填默认配置</span>
+INSERT INTO settings (key, value) VALUES
+    (<span class="s">'site_name'</span>,     <span class="s">'星光夢幻ノ手帳'</span>),
+    (<span class="s">'site_desc'</span>,     <span class="s">'一个二次元风格的个人博客'</span>),
+    (<span class="s">'danmaku_enabled'</span>, <span class="s">'true'</span>),
+    (<span class="s">'kanban_enabled'</span>,  <span class="s">'true'</span>),
+    (<span class="s">'comment_review'</span>,  <span class="s">'false'</span>);  <span class="c">-- 是否开启评论审核</span>
+
+<span class="c">-- 访问量趋势（可选，用于看板图表）</span>
+CREATE TABLE page_views (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    article_id  INTEGER REFERENCES articles(id) ON DELETE CASCADE,
+    ip_hash     TEXT,            <span class="c">-- SHA256(IP) 保护隐私</span>
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);</pre>
+</section>
+
+<!-- §11 错误处理 -->
+<section class="section" id="error-handling">
+  <h2 class="st"><span class="num">§ 11</span> 架构优化总结</h2>
+
+  <p class="prose">以下是 v1 → v2 的所有变更对照，方便按优先级实施。</p>
+
+  <table>
+    <tr><th>优先级</th><th>变更项</th><th>影响范围</th><th>复杂度</th></tr>
+    <tr>
+      <td>P0 🔴</td>
+      <td>view_count 批量写入（ViewCounter goroutine）</td>
+      <td>internal/cache/viewcount.go</td>
+      <td>低，独立模块</td>
+    </tr>
+    <tr>
+      <td>P0 🔴</td>
+      <td>统一错误处理中间件（ErrorHandler）</td>
+      <td>middleware + 所有 handler</td>
+      <td>中，需重构各 handler</td>
+    </tr>
+    <tr>
+      <td>P1 🟡</td>
+      <td>进程内缓存（ristretto Cache 层）</td>
+      <td>internal/cache/ + service 层改造</td>
+      <td>中，需要接口注入</td>
+    </tr>
+    <tr>
+      <td>P1 🟡</td>
+      <td>后台管理 Admin API 路由组</td>
+      <td>handler/admin.go + router</td>
+      <td>低，路由分组即可</td>
+    </tr>
+    <tr>
+      <td>P2 🟢</td>
+      <td>Admin Panel 前端（Vue 3 + Vite）</td>
+      <td>blog-admin/ 独立项目</td>
+      <td>高，新项目</td>
+    </tr>
+    <tr>
+      <td>P2 🟢</td>
+      <td>媒体上传 + 媒体库</td>
+      <td>model/media.go + handler/admin.go</td>
+      <td>中</td>
+    </tr>
+    <tr>
+      <td>P3 ⚪</td>
+      <td>评论审核功能（status 字段）</td>
+      <td>model + admin handler</td>
+      <td>低</td>
+    </tr>
+    <tr>
+      <td>P3 ⚪</td>
+      <td>page_views 趋势表 + 看板图表</td>
+      <td>migrations + dashboard handler</td>
+      <td>中</td>
+    </tr>
+  </table>
+
+  <div class="callout ok">
+    <div class="ci">✅</div>
+    <div>
+      <strong style="color:var(--accent4)">最终架构特点</strong>
+      整套方案保持轻量内核：无 Redis、无消息队列、无微服务。缓存在进程内解决，后台和博客前端独立部署但共享同一 Go 服务。所有组件都在一个 docker-compose 里，单台 1C2G 服务器完全够用，且具备演进路径——缓存接口抽象好后，未来换 Redis 只需替换实现，上层代码零改动。
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="ci">🚀</div>
+    <div>
+      <strong style="color:var(--accent2)">推荐实施顺序</strong>
+      建议按 P0 → P1 → P2 → P3 顺序实施。P0 两项是正确性修复，应最先上线；P1 缓存层是性能优化；P2 Admin Panel 工作量最大，可作为独立里程碑开发，期间用 REST 接口临时管理内容；P3 是锦上添花功能。
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+</body>
+</html>

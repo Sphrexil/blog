@@ -1,0 +1,32 @@
+---
+// src/components/TagCloud.astro — 标签云
+const TAGS = [
+  { label: '二次元', gradient: 'linear-gradient(135deg,#ff2d95,#b44dff)' },
+  { label: '前端开发', gradient: 'linear-gradient(135deg,#00d4ff,#334155)' },
+  { label: '旅行日记', gradient: 'linear-gradient(135deg,#ffe156,#f59e0b)' },
+  { label: '美食探店', gradient: 'linear-gradient(135deg,#ff6b9d,#ec4899)' },
+  { label: '音乐分享', gradient: 'linear-gradient(135deg,#b44dff,#7c3aed)' },
+  { label: '读书笔记', gradient: 'linear-gradient(135deg,#39ff14,#10b981)' },
+  { label: '摄影', gradient: 'linear-gradient(135deg,#00ffd1,#06b6d4)' },
+  { label: '游戏', gradient: 'linear-gradient(135deg,#f472b6,#f87171)' },
+  { label: '手账', gradient: 'linear-gradient(135deg,#818cf8,#6366f1)' },
+  { label: '绘画', gradient: 'linear-gradient(135deg,#fb923c,#ea580c)' },
+];
+---
+
+<div style="margin-top:40px;position:relative">
+  <svg class="inline-deco" style="top:-10px;left:-10px;width:50px;height:50px;opacity:0.25" viewBox="0 0 50 50">
+    <circle cx="25" cy="25" r="22" fill="none" stroke="#ff2d95" stroke-width="0.8" opacity="0.3" stroke-dasharray="5 3"/>
+    <text x="25" y="28" text-anchor="middle" font-size="18" fill="#ff2d95" opacity="0.25" font-family="serif">推</text>
+  </svg>
+  <h3 style="font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px">
+    <span style="color:var(--neon-purple)"><i class="fas fa-tags"></i></span> 标签云
+  </h3>
+  <svg class="inline-deco" style="top:-5px;right:0;width:40px;height:40px;opacity:0.25" viewBox="0 0 40 40">
+    <path d="M8 32 L28 8" stroke="#ffe156" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="28,8 34,12 30,18 28,8" fill="#ffe156" opacity="0.4"/>
+  </svg>
+  <div class="tag-cloud">
+    {TAGS.map(t => <button class="tag-capsule" style="background:{t.gradient}"># {t.label}</button>)}
+  </div>
+</div>

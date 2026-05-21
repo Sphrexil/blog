@@ -1,0 +1,70 @@
+---
+// src/pages/_components/AiAssistant.astro
+// 从 index.html § "AI助手看板娘" → 提取的 Kanban Nya 组件
+// Emits: navigate (Label string), toast (message string)
+// hoshizora-arch-doc §6 component: AiAssistant.astro
+---
+<div class="ai-assistant" id="aiAssistant">
+  <div class="quick-menu" id="quickMenu">
+    <button class="menu-item" onclick="window._onMenuNav && window._onMenuNav('生活随笔', this)">
+      <i class="fas fa-heart"></i> 生活随笔
+    </button>
+    <button class="menu-item" onclick="window._onMenuNav && window._onMenuNav('技术笔记', this)">
+      <i class="fas fa-laptop-code"></i> 技术笔记
+    </button>
+    <button class="menu-item" onclick="window._onMenuNav && window._onMenuNav('动漫安利', this)">
+      <i class="fas fa-star"></i> 动漫安利
+    </button>
+    <button class="menu-item" onclick="window._onMenuNav && window._onMenuNav('旅行日记', this)">
+      <i class="fas fa-plane"></i> 旅行日记
+    </button>
+    <button class="menu-item"
+            onclick="window.showToast && window.showToast('ヾ(◍°∇°◍)ﾉﾞ 这个功能还没开发~')">
+      <i class="fas fa-magic"></i> 扭蛋机
+    </button>
+  </div>
+  <div class="assistant-bubble" id="assistantBubble" onclick="window._onToggleAssistant && window._onToggleAssistant()">
+    <div class="kanban-nya">
+      <div class="nya-ear left"></div>
+      <div class="nya-ear right"></div>
+      <div class="nya-face">
+        <div class="nya-eye left"></div>
+        <div class="nya-eye right"></div>
+        <div class="nya-eye-blink left"></div>
+        <div class="nya-eye-blink right"></div>
+        <div class="nya-blush left"></div>
+        <div class="nya-blush right"></div>
+        <div class="nya-mouth"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    'use strict';
+    var menuOpen = false;
+    window._onToggleAssistant = function () {
+      var menu = document.getElementById('quickMenu');
+      if (!menu) return;
+      menuOpen = !menuOpen;
+      menu.classList.toggle('active', menuOpen);
+    };
+    window._onMenuNav = function (label, el) {
+      var btn = document.querySelector('.cat-btn[data-cat]');
+      // Emit a simple custom event; index.astro listens on it
+      var evt = new CustomEvent('kanban-navigate', { detail: label, bubbles: true });
+      document.dispatchEvent(evt);
+
+      var msg = { '生活随笔': 'life', '技术笔记': 'tech', '动漫安利': 'anime', '旅行日记': 'travel' }[label];
+      if (msg) {
+        var cs = document.querySelector('.cat-btn[data-cat="' + msg + '"]');
+        cs && cs.click();
+      }
+      window.showHome && window.showHome();
+      window.showToast && window.showToast('⌨️ 看板娘：已切换到' + label + '！');
+      menuOpen = false;
+      document.getElementById('quickMenu') && document.getElementById('quickMenu').classList.remove('active');
+    };
+  })();
+</script>

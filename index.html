@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✦ 星光夢幻ノ手帳 ✦</title>
+  <!-- global CSS: variables, animations, component styles -->
+  <link rel="stylesheet" href="/src/styles/global.css">
+  <!-- Font Awesome (icons used across all components) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Noto Sans SC (body) + Ma Sho De Kuro (quote display) -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Ma+Sho+De+Kuro&display=swap" rel="stylesheet">
+  <!-- JWT & api polyfill (no-op in static mode) -->
+</head>
+<body>
+  <!-- ═══ mount root — Astro SSR 渲染到此处，客户端 hydrate ═══ -->
+  <div id="app"><!-- app shell mounts here --></div>
+
+  <!-- ═══ skinny runtime bootstrap — 只做 mount + 全局辅助函数 ═══ -->
+  <script type="module">
+    import {
+      ARTICLES, PRESET_COMMENTS, DANMAKU_PRESET,
+      ARTICLE_COVER,
+    } from '/src/lib/index-data.ts';
+    import { COVER_SVGS, ILLUST_MAP } from '/src/lib/constants.ts';
+
+    // ── 全局辅助（供各组件 onclick 回调使用）───
+    window.showToast = function (msg) {
+      var t = document.querySelector('.toast');
+      if (!t) return;
+      t.textContent = msg; t.className = 'toast show';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.className = 'toast'; }, 2800);
+    };
+    window.showHome = function () { window.location.href = '/'; };
+
+    // ── 暴露给 _components 脚本的数据引用 ──
+    window._appArticles      = ARTICLES;
+    window._appComments      = PRESET_COMMENTS;
+    window._appDanmaku       = DANMAKU_PRESET;
+    window._appIllustMap     = ILLUST_MAP;
+    window._appCoverSvgs     = COVER_SVGS;
+    window._appArticleCover  = ARTICLE_COVER;
+
+    // ── 客户端路由 (openArticle ⇢ /article?id=N) ──────────────
+    window.openArticle = function (id) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      var overlay = document.getElementById('gachaOverlay');
+      if (overlay) overlay.classList.add('active');
+      setTimeout(() => {
+        if (overlay) overlay.classList.remove('active');
+        var home = document.getElementById('homePage');
+        var det  = document.getElementById('articleDetail');
+        if (home) home.style.display = 'none';
+        if (det)  det.classList.add('active');
+        // 动态加载文章内容
+        var art = (ARTICLES || []).find(function (a: any) { return a.id === id; });
+        if (!art) return;
+        document.getElementById('detailTitle') &&
+          (document.getElementById('detailTitle').textContent = art.title);
+        document.getElementById('detailHero') &&
+          (document.getElementById('detailHero').style.background =
+            'linear-gradient(135deg,' + art.cover + ',rgba(13,13,26,0.92))');
+        document.getElementById('articleContent') &&
+          (document.getElementById('articleContent').innerHTML =
+            '<p class="loading">加载中…</p>');
+        // Simulate network delay then render content
+        setTimeout(function () {
+          var el = document.getElementById('articleContent');
+          if (el) el.innerHTML = (art.content || '<p>内容加载中…</p>');
+          document.getElementById('likeCount') &&
+            (document.getElementById('likeCount').textContent = art.likes || 0);
+          document.getElementById('commentCount') &&
+            (document.getElementById('commentCount').textContent = art.comments || 0);
+          document.getElementById('commentCountBubble') &&
+            (document.getElementById('commentCountBubble').textContent = art.comments || 0);
+          var bar = document.getElementById('progressBar');
+          if (bar) bar.style.width = '0%';
+        }, 800);
+      }, 1200);
+    };
+
+    // ── 点击遮罩关闭看板娘菜单 ──
+    document.addEventListener('click', function (e) {
+      var bubble = document.getElementById('assistantBubble');
+      var menu   = document.getElementById('quickMenu');
+      if (!bubble || !menu) return;
+      if (!bubble.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove('active');
+      }
+    }, true);
+  </script>
+</body>
+</html>

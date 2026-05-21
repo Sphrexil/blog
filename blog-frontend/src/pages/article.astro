@@ -1,0 +1,111 @@
+---
+// src/pages/article.astro — 文章详情页
+// URL: /article?id=<articleId>
+---
+
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-astro-cache-scope>加载中… — 星光夢幻ノ手帳</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <style is:global>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+        :root {
+            --bg-deep: #0d0d1a;
+            --glass: rgba(255,255,255,0.06);
+            --neon-pink: #ff2d95; --neon-purple: #b44dff;
+            --neon-blue: #00d4ff; --neon-cyan: #00ffd1;
+            --text-main: #f0e6ff; --text-sub: #9898b8;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Noto Sans SC',sans-serif; background:var(--bg-deep); color:var(--text-main); }
+
+        .navbar {
+            position:fixed; top:0; left:0; width:100%; z-index:1000;
+            background:rgba(13,13,26,0.75); backdrop-filter:blur(24px);
+            border-bottom:2px solid transparent;
+            border-image:linear-gradient(90deg,var(--neon-pink),var(--neon-purple),var(--neon-blue),var(--neon-cyan),var(--neon-pink)) 1;
+            padding:0 30px; height:68px;
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .logo-text { font-size:24px;font-weight:900;background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple),var(--neon-blue),var(--neon-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;cursor:pointer; }
+        .main-content { max-width:900px;margin:0 auto;padding:100px 30px 80px; }
+        .article-cover { height:300px;border-radius:20px;overflow:hidden;margin-bottom:35px;display:flex;align-items:center;justify-content:center;font-size:5rem; }
+        .article-title { font-size:2rem;font-weight:900;margin-bottom:12px;line-height:1.4; }
+        .article-meta { display:flex;gap:18px;font-size:13px;color:var(--text-sub);margin-bottom:35px;flex-wrap:wrap; }
+        .article-body { font-size:16px;line-height:2;color:var(--text-main); }
+        .article-body h1,.article-body h2,.article-body h3 { margin-top:1.5em;margin-bottom:.5em; }
+        .article-body p { margin-bottom:1em; }
+        .article-body pre { background:rgba(255,255,255,.05);border-radius:12px;padding:18px;overflow-x:auto;margin-bottom:1em; }
+        .article-body code { font-size:14px; }
+        .tag { display:inline-block;padding:3px 14px;border-radius:50px;font-size:12px;font-weight:700;color:#fff;margin-bottom:12px; }
+        .back-btn { display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:50px;background:var(--glass);color:var(--text-main);cursor:pointer;font-size:14px;margin-bottom:25px;border:1px solid rgba(255,255,255,.08);transition:.3s;font-family:inherit; }
+        .back-btn:hover { background:rgba(255,45,149,.15); }
+        .not-found { text-align:center;padding:80px 20px;color:var(--text-sub); }
+        .loading { text-align:center;padding:80px;color:var(--text-sub); }
+        .spinner { display:inline-block;width:36px;height:36px;border:3px solid rgba(255,45,149,.2);border-top-color:var(--neon-pink);border-radius:50%;animation:spin .8s linear infinite; }
+        @keyframes spin { to{transform:rotate(360deg);} }
+    </style>
+
+    <nav class="navbar">
+        <span class="logo-text" onclick="location.href='/'">✦ 星光夢幻ノ手帳</span>
+        <button class="back-btn" onclick="location.href='/'"><i class="fas fa-arrow-left"></i> 返回首页</button>
+    </nav>
+
+    <main class="main-content">
+        <div id="loading" class="loading"><span class="spinner"></span> 加载文章中…</div>
+        <div id="content" style="display:none;"></div>
+    </main>
+
+    <script>
+        (async function () {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) { location.href = '/'; return; }
+
+            const API = '/api/v1';
+            const container = document.getElementById('content');
+            const loading    = document.getElementById('loading');
+
+            try {
+                const res = await fetch(`${API}/articles/${id}`);
+                if (!res.ok) throw new Error('not found');
+
+                const { data: a, code } = await res.json();
+                if (code !== 200 || !a) throw new Error('not found');
+
+                const colors = { life:'var(--neon-pink)', tech:'var(--neon-cyan)', anime:'var(--neon-purple)', thought:'var(--neon-blue)', default:'#666' };
+                const bg = colors[a.category] || colors.default;
+                const coverStyle = a.cover
+                    ? `background:url('${a.cover}') center/cover`
+                    : `background:linear-gradient(135deg,${bg},#1a1a3e)`;
+
+                document.title = a.title;
+
+                container.innerHTML = `
+                    <div class="article-cover" style="${coverStyle}"></div>
+                    <span class="tag" style="background:${bg}">${a.category || 'life'}</span>
+                    <h1 class="article-title">${a.title}</h1>
+                    <div class="article-meta">
+                        <span><i class="fas fa-eye"></i> ${a.view_count || 0}</span>
+                        <span><i class="fas fa-heart"></i> ${a.like_count || 0}</span>
+                        <span>${new Date(a.created_at).toLocaleDateString('zh-CN')}</span>
+                    </div>
+                    <div class="article-body">${a.content || a.htmlContent || ''}</div>
+                `;
+                loading.style.display = 'none';
+                container.style.display = 'block';
+            } catch (e) {
+                document.querySelector('.main-content').innerHTML =
+                    '<div class="not-found"><h2>404 — 文章不存在</h2><p>该文章可能已被删除或路径错误。</p><br><button class="back-btn" onclick="location.href=' +
+                    "'/'" +
+                    '"><i class="fas fa-home"></i> 返回首页</button></div>';
+            }
+        })();
+    </script>
+</body>
+</html>

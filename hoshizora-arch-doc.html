@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星光夢幻ノ手帳 — 架构文档</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=JetBrains+Mono:wght@400;500&family=M+PLUS+Rounded+1c:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --bg2: #13162a;
+    --bg3: #1a1e35;
+    --surface: #1e2340;
+    --surface2: #252b4a;
+    --border: rgba(140,160,255,0.12);
+    --border2: rgba(140,160,255,0.22);
+    --accent: #a78bfa;
+    --accent2: #60a5fa;
+    --accent3: #f472b6;
+    --accent4: #34d399;
+    --text: #e2e8f0;
+    --muted: #8892b0;
+    --code-bg: #111827;
+    --pink: #f9a8d4;
+    --yellow: #fbbf24;
+    --teal: #2dd4bf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a0d2e 40%, #0d1a2e 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 64px 48px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(167,139,250,.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(96,165,250,.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(167,139,250,.1);
+    border: 1px solid rgba(167,139,250,.25);
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 300;
+    letter-spacing: .04em;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 12px;
+    max-width: 560px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .hero-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .hero-chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 20px 8px;
+    margin-top: 20px;
+  }
+  .sidebar a {
+    display: block;
+    padding: 7px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all .15s;
+  }
+  .sidebar a:hover { color: var(--accent); border-left-color: var(--accent); background: rgba(167,139,250,.05); }
+  .sidebar a.active { color: var(--accent); border-left-color: var(--accent); }
+  .main { flex: 1; min-width: 0; }
+
+  /* ── Sections ── */
+  .section {
+    padding: 56px 56px;
+    border-bottom: 1px solid var(--border);
+    max-width: 900px;
+  }
+  .section:last-child { border-bottom: none; }
+
+  h2.sec-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: #fff;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h2.sec-title .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(167,139,250,.1);
+    border: 1px solid rgba(167,139,250,.2);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  h3.sub-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: .04em;
+    margin: 28px 0 12px;
+  }
+  h3.sub-title:first-child { margin-top: 0; }
+
+  p { color: var(--muted); margin-bottom: 14px; font-size: 14px; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    margin: 14px 0 20px;
+    position: relative;
+  }
+  pre .lang {
+    position: absolute;
+    top: 10px; right: 16px;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: .6;
+  }
+  code { font-family: 'JetBrains Mono', monospace; font-size: .88em; }
+  .k { color: #c678dd; }
+  .s { color: #98c379; }
+  .c { color: #5c6370; font-style: italic; }
+  .t { color: #e06c75; }
+  .n { color: #61afef; }
+  .v { color: #d19a66; }
+  .p { color: #56b6c2; }
+  .g { color: var(--accent4); }
+
+  /* ── File tree ── */
+  .tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    overflow-x: auto;
+    margin: 14px 0 20px;
+  }
+  .tree .dir { color: var(--accent2); }
+  .tree .file { color: var(--muted); }
+  .tree .comment { color: #4a5568; font-style: italic; }
+  .tree .highlight { color: var(--accent4); }
+
+  /* ── Arch diagram ── */
+  .arch-diagram {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 32px;
+    margin: 14px 0 20px;
+  }
+  .arch-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .arch-box {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px 18px;
+    text-align: center;
+    min-width: 120px;
+    position: relative;
+  }
+  .arch-box .label { font-size: 12px; font-weight: 700; color: #fff; letter-spacing: .03em; }
+  .arch-box .sub { font-size: 10px; color: var(--muted); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+  .arch-box.blue { border-color: rgba(96,165,250,.4); background: rgba(96,165,250,.08); }
+  .arch-box.blue .label { color: var(--accent2); }
+  .arch-box.purple { border-color: rgba(167,139,250,.4); background: rgba(167,139,250,.08); }
+  .arch-box.purple .label { color: var(--accent); }
+  .arch-box.pink { border-color: rgba(244,114,182,.4); background: rgba(244,114,182,.08); }
+  .arch-box.pink .label { color: var(--accent3); }
+  .arch-box.green { border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); }
+  .arch-box.green .label { color: var(--accent4); }
+  .arch-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+    gap: 8px;
+    margin: 4px 0;
+  }
+  .arch-arrow::before, .arch-arrow::after {
+    content: ''; flex: 1; max-width: 60px;
+    height: 1px; background: var(--border2);
+  }
+  .arch-sep {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+    position: relative;
+  }
+  .arch-sep-label {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -9px;
+    background: var(--bg3);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 10px;
+  }
+
+  /* ── Table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 14px 0 20px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border2);
+    font-weight: 400;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  td:first-child { color: var(--text); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+  }
+  .badge.get { background: rgba(52,211,153,.12); color: var(--accent4); border: 1px solid rgba(52,211,153,.2); }
+  .badge.post { background: rgba(251,191,36,.12); color: var(--yellow); border: 1px solid rgba(251,191,36,.2); }
+  .badge.put { background: rgba(96,165,250,.12); color: var(--accent2); border: 1px solid rgba(96,165,250,.2); }
+  .badge.del { background: rgba(239,68,68,.12); color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+  .badge.pub { background: rgba(52,211,153,.08); color: var(--accent4); border: 1px solid rgba(52,211,153,.15); }
+  .badge.auth { background: rgba(244,114,182,.08); color: var(--accent3); border: 1px solid rgba(244,114,182,.15); }
+  .badge.admin { background: rgba(167,139,250,.08); color: var(--accent); border: 1px solid rgba(167,139,250,.15); }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 14px 0 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card .card-icon { font-size: 20px; margin-bottom: 10px; }
+  .card .card-name { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .card .card-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+  .card.accent-purple { border-color: rgba(167,139,250,.25); }
+  .card.accent-blue { border-color: rgba(96,165,250,.25); }
+  .card.accent-pink { border-color: rgba(244,114,182,.25); }
+  .card.accent-green { border-color: rgba(52,211,153,.25); }
+
+  /* ── Migration table ── */
+  .migration-grid {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr;
+    gap: 0 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 14px 0 20px;
+  }
+  .migration-col { padding: 18px 20px; }
+  .migration-col.before { background: var(--code-bg); }
+  .migration-col.after { background: var(--surface); }
+  .migration-col .col-head { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 400; }
+  .migration-sep { background: var(--border); }
+  .migration-item { font-size: 12.5px; color: var(--muted); margin-bottom: 7px; padding-left: 14px; border-left: 2px solid var(--border); font-family: 'JetBrains Mono', monospace; }
+  .migration-item.to { border-color: var(--accent4); color: var(--text); }
+
+  /* ── Layer diagram ── */
+  .layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 14px 0 20px;
+  }
+  .layer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    position: relative;
+  }
+  .layer.l-handler { border-color: rgba(244,114,182,.3); background: rgba(244,114,182,.05); }
+  .layer.l-service { border-color: rgba(167,139,250,.3); background: rgba(167,139,250,.05); }
+  .layer.l-repo { border-color: rgba(96,165,250,.3); background: rgba(96,165,250,.05); }
+  .layer.l-model { border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.05); }
+  .layer .layer-label { font-size: 12px; font-weight: 700; min-width: 90px; }
+  .layer .layer-desc { font-size: 12px; color: var(--muted); }
+  .layer .layer-files { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-left: auto; opacity: .7; }
+
+  /* ── Inline note ── */
+  .note {
+    background: rgba(251,191,36,.06);
+    border: 1px solid rgba(251,191,36,.18);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 14px 0;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .note .note-icon { flex-shrink: 0; font-size: 15px; }
+  .tip {
+    background: rgba(52,211,153,.06);
+    border-color: rgba(52,211,153,.18);
+  }
+
+  /* ── Mermaid-style flow (pure CSS) ── */
+  .flow-line {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 14px 0 20px;
+    flex-wrap: wrap;
+  }
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .flow-arrow {
+    color: var(--muted);
+    padding: 0 8px;
+    font-size: 16px;
+  }
+  .flow-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .06em;
+  }
+
+  @media(max-width:700px){
+    .sidebar { display: none; }
+    .section { padding: 32px 20px; }
+    .hero { padding: 40px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">架构设计文档 · Architecture Spec</div>
+  <h1>星光夢幻ノ<span>手帳</span></h1>
+  <p style="color:#a0aec0;font-size:13px;letter-spacing:.06em;margin-top:6px;">Hoshizora Yumemi Techou — 二次元个人博客系统</p>
+  <p class="hero-sub">全栈架构文档：Go + Gin + GORM 后端 / Astro 4 + Vue 3 Islands 前端 / SQLite → PostgreSQL / Docker 部署</p>
+  <div class="hero-meta">
+    <div class="hero-chip"><div class="dot" style="background:#f472b6"></div> Go 1.22+</div>
+    <div class="hero-chip"><div class="dot" style="background:#a78bfa"></div> Astro 4.x</div>
+    <div class="hero-chip"><div class="dot" style="background:#60a5fa"></div> Vue 3 Islands</div>
+    <div class="hero-chip"><div class="dot" style="background:#34d399"></div> SQLite / PostgreSQL</div>
+    <div class="hero-chip"><div class="dot" style="background:#fbbf24"></div> Docker + Nginx</div>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-label">文档导航</div>
+  <a href="#dir-tree">§1 目录树</a>
+  <a href="#arch-diagram">§2 架构图</a>
+  <a href="#config-files">§3 关键配置</a>
+  <a href="#api-routes">§4 路由注册</a>
+  <a href="#gorm-models">§5 GORM 模型</a>
+  <a href="#island-components">§6 Astro + Vue Islands</a>
+  <a href="#visual-migration">§7 视觉迁移方案</a>
+  <div class="sidebar-label">快速参考</div>
+  <a href="#api-table">API 接口表</a>
+  <a href="#layer-arch">分层架构</a>
+  <a href="#deploy">部署方案</a>
+</nav>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<main class="main">
+
+<!-- §1 目录树 -->
+<section class="section" id="dir-tree">
+  <h2 class="sec-title"><span class="num">§ 1</span> 完整项目目录树</h2>
+
+  <h3 class="sub-title">后端 blog-backend/</h3>
+  <div class="tree">
+<span class="dir">blog-backend/</span>
+├── <span class="dir">cmd/</span>
+│   └── <span class="dir">server/</span>
+│       └── <span class="highlight">main.go</span>              <span class="comment"># 入口：初始化 Gin、DB、中间件、路由</span>
+├── <span class="dir">internal/</span>
+│   ├── <span class="dir">config/</span>
+│   │   └── <span class="file">config.go</span>            <span class="comment"># viper 环境变量 + DB 初始化 + Auto-migrate</span>
+│   ├── <span class="dir">handler/</span>
+│   │   ├── <span class="file">article.go</span>           <span class="comment"># 文章 CRUD + 分页 + 搜索</span>
+│   │   ├── <span class="file">comment.go</span>           <span class="comment"># 评论列表 + 发布 + 点赞</span>
+│   │   ├── <span class="file">auth.go</span>              <span class="comment"># 注册 / 登录 / 刷新 token</span>
+│   │   ├── <span class="file">like.go</span>              <span class="comment"># 文章点赞 / 收藏 toggle</span>
+│   │   └── <span class="file">misc.go</span>              <span class="comment"># 随机昵称 / 站点统计</span>
+│   ├── <span class="dir">service/</span>
+│   │   ├── <span class="file">article.go</span>           <span class="comment"># 业务逻辑：slug 生成、分页组装</span>
+│   │   ├── <span class="file">comment.go</span>           <span class="comment"># 评论脱敏、游客昵称生成</span>
+│   │   ├── <span class="file">like.go</span>              <span class="comment"># 幂等 upsert / toggle 逻辑</span>
+│   │   └── <span class="file">auth.go</span>              <span class="comment"># bcrypt + JWT 签发</span>
+│   ├── <span class="dir">repository/</span>
+│   │   ├── <span class="file">article.go</span>           <span class="comment"># GORM 查询封装</span>
+│   │   ├── <span class="file">comment.go</span>
+│   │   ├── <span class="file">like.go</span>
+│   │   └── <span class="file">user.go</span>
+│   ├── <span class="dir">model/</span>
+│   │   ├── <span class="file">article.go</span>           <span class="comment"># GORM struct + TableName()</span>
+│   │   ├── <span class="file">comment.go</span>
+│   │   ├── <span class="file">user.go</span>
+│   │   ├── <span class="file">like.go</span>
+│   │   └── <span class="file">bookmark.go</span>
+│   └── <span class="dir">middleware/</span>
+│       ├── <span class="file">auth.go</span>              <span class="comment"># JWT 验证中间件（可选保护）</span>
+│       ├── <span class="file">cors.go</span>              <span class="comment"># 跨域配置（开发 * / 生产白名单）</span>
+│       └── <span class="file">rate_limit.go</span>        <span class="comment"># 令牌桶限流（golang.org/x/time/rate）</span>
+├── <span class="dir">pkg/</span>
+│   ├── <span class="dir">response/</span>
+│   │   └── <span class="file">api.go</span>               <span class="comment"># 统一响应封装 {code,data,message}</span>
+│   └── <span class="dir">utils/</span>
+│       ├── <span class="file">slug.go</span>              <span class="comment"># 标题 → slug 转换（中文拼音）</span>
+│       └── <span class="file">names.go</span>             <span class="comment"># 随机二次元昵称生成器</span>
+├── <span class="dir">migrations/</span>
+│   └── <span class="file">001_init.sql</span>         <span class="comment"># 全量建表 SQL（SQLite 兼容）</span>
+├── <span class="dir">web/</span>
+│   └── <span class="dir">dist/</span>                <span class="comment"># Astro build 产物（CI 注入）</span>
+├── <span class="file">go.mod</span>
+├── <span class="file">go.sum</span>
+├── <span class="file">.env</span>                     <span class="comment"># DB_PATH / JWT_SECRET / PORT / GIN_MODE</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">docker-compose.yml</span>
+└── <span class="file">README.md</span>
+  </div>
+
+  <h3 class="sub-title">前端 blog-frontend/</h3>
+  <div class="tree">
+<span class="dir">blog-frontend/</span>
+├── <span class="dir">public/</span>
+│   ├── <span class="file">favicon.ico</span>
+│   ├── <span class="file">manifest.json</span>
+│   └── <span class="dir">pic/</span>                 <span class="comment"># 浮动角色图（downloaded-image*.jpg）</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="dir">pages/</span>
+│   │   ├── <span class="highlight">index.astro</span>          <span class="comment"># 首页：文章列表 + 星空背景</span>
+│   │   ├── <span class="dir">article/</span>
+│   │   │   └── <span class="highlight">[id].astro</span>       <span class="comment"># 动态路由：文章详情（SSR 模式）</span>
+│   │   └── <span class="file">about.astro</span>          <span class="comment"># 关于页（纯静态）</span>
+│   ├── <span class="dir">components/</span>
+│   │   ├── <span class="file">Navbar.astro</span>          <span class="comment"># 导航栏（玻璃拟态，纯 CSS）</span>
+│   │   ├── <span class="file">ArticleCard.astro</span>     <span class="comment"># 文章卡片（SSG 静态）</span>
+│   │   ├── <span class="file">CategoryBar.astro</span>     <span class="comment"># 分类标签（静态）</span>
+│   │   ├── <span class="file">TagCloud.astro</span>        <span class="comment"># 标签云（静态）</span>
+│   │   ├── <span class="file">BackToTop.astro</span>       <span class="comment"># 回到顶部（CSS 动画）</span>
+│   │   ├── <span class="file">Starfield.tsx</span>         <span class="comment"># 星空粒子 (canvas, client:load)</span>
+│   │   ├── <span class="file">Sakura.tsx</span>            <span class="comment"># 樱花飘落 (CSS anim, client:idle)</span>
+│   │   ├── <span class="highlight">Danmaku.vue</span>           <span class="comment"># 弹幕组件 (Vue island, client:load)</span>
+│   │   ├── <span class="highlight">KanbanNya.vue</span>         <span class="comment"># 看板娘 (Vue island, client:idle)</span>
+│   │   ├── <span class="highlight">LikeButton.vue</span>        <span class="comment"># 点赞 + 粒子 (Vue island, client:visible)</span>
+│   │   ├── <span class="highlight">CommentSection.vue</span>    <span class="comment"># 评论区 (Vue island, client:visible)</span>
+│   │   └── <span class="file">StickerPicker.vue</span>     <span class="comment"># 表情贴纸（内嵌于 CommentSection）</span>
+│   ├── <span class="dir">layouts/</span>
+│   │   └── <span class="file">BaseLayout.astro</span>      <span class="comment"># 主布局：HTML head + slot + 全局 script</span>
+│   ├── <span class="dir">styles/</span>
+│   │   └── <span class="file">global.css</span>            <span class="comment"># 玻璃拟态 / 粒子 / 动画 / CSS 变量</span>
+│   ├── <span class="dir">lib/</span>
+│   │   ├── <span class="file">api.ts</span>               <span class="comment"># fetch 封装 + 类型定义</span>
+│   │   └── <span class="file">constants.ts</span>         <span class="comment"># API_BASE_URL 等常量</span>
+│   └── <span class="dir">assets/scripts/</span>
+│       └── <span class="file">main.ts</span>              <span class="comment"># 初始化逻辑（非 island 脚本）</span>
+├── <span class="file">astro.config.mjs</span>
+├── <span class="file">tailwind.config.ts</span>
+├── <span class="file">tsconfig.json</span>
+└── <span class="file">package.json</span>
+  </div>
+</section>
+
+<!-- §2 架构图 -->
+<section class="section" id="arch-diagram">
+  <h2 class="sec-title"><span class="num">§ 2</span> 系统架构图</h2>
+
+  <h3 class="sub-title">整体架构（前后端分离 + Islands）</h3>
+  <div class="arch-diagram">
+    <!-- 浏览器层 -->
+    <div class="arch-row">
+      <div class="arch-box blue"><div class="label">Browser</div><div class="sub">客户端</div></div>
+    </div>
+    <div class="arch-arrow">HTTPS / Nginx :80</div>
+    <!-- Nginx层 -->
+    <div class="arch-row">
+      <div class="arch-box green"><div class="label">Nginx</div><div class="sub">反向代理 + 静态文件</div></div>
+    </div>
+    <div class="arch-row" style="margin-top:4px">
+      <div class="arch-box green" style="min-width:160px"><div class="label">静态资源 /</div><div class="sub">web/dist (Astro 产物)</div></div>
+      <div class="arch-box green" style="min-width:160px"><div class="label">API /api/v1/*</div><div class="sub">proxy_pass :8080</div></div>
+    </div>
+    <div class="arch-sep"><span class="arch-sep-label">容器边界</span></div>
+    <!-- Go后端 -->
+    <div class="arch-row">
+      <div class="arch-box pink"><div class="label">Gin HTTP Server :8080</div><div class="sub">middleware: CORS · JWT · RateLimit</div></div>
+    </div>
+    <div class="arch-arrow">分层调用</div>
+    <div class="arch-row">
+      <div class="arch-box pink"><div class="label">Handler</div><div class="sub">请求解析 / 响应</div></div>
+      <div style="display:flex;align-items:center;color:var(--muted);font-size:18px;">→</div>
+      <div class="arch-box purple"><div class="label">Service</div><div class="sub">业务逻辑</div></div>
+      <div style="display:flex;align-items:center;color:var(--muted);font-size:18px;">→</div>
+      <div class="arch-box blue"><div class="label">Repository</div><div class="sub">GORM 数据访问</div></div>
+    </div>
+    <div class="arch-arrow">GORM ORM</div>
+    <div class="arch-row">
+      <div class="arch-box green"><div class="label">SQLite (dev)</div><div class="sub">blog.db</div></div>
+      <div style="display:flex;align-items:center;color:var(--muted);font-size:14px;padding:0 10px;">/ 生产 /</div>
+      <div class="arch-box green"><div class="label">PostgreSQL (prod)</div><div class="sub">只需切换 DSN</div></div>
+    </div>
+
+    <div class="arch-sep"><span class="arch-sep-label">前端构建时</span></div>
+    <!-- Astro Islands -->
+    <div class="arch-row">
+      <div class="arch-box purple"><div class="label">Astro SSG/SSR</div><div class="sub">页面静态生成</div></div>
+    </div>
+    <div class="arch-row" style="margin-top:6px">
+      <div class="arch-box" style="min-width:110px"><div class="label" style="font-size:11px">静态 .astro</div><div class="sub">零JS</div></div>
+      <div class="arch-box blue" style="min-width:110px"><div class="label" style="font-size:11px">Danmaku.vue</div><div class="sub">client:load</div></div>
+      <div class="arch-box purple" style="min-width:110px"><div class="label" style="font-size:11px">LikeButton.vue</div><div class="sub">client:visible</div></div>
+      <div class="arch-box pink" style="min-width:110px"><div class="label" style="font-size:11px">KanbanNya.vue</div><div class="sub">client:idle</div></div>
+    </div>
+  </div>
+
+  <h3 class="sub-title" id="layer-arch">Go 后端分层架构</h3>
+  <div class="layer-stack">
+    <div class="layer l-handler">
+      <div class="layer-label" style="color:var(--accent3)">Handler</div>
+      <div class="layer-desc">HTTP 请求解析、参数校验（binding tag）、调用 Service、格式化响应</div>
+      <div class="layer-files">handler/*.go</div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);padding:2px">↓ 依赖注入（interface）</div>
+    <div class="layer l-service">
+      <div class="layer-label" style="color:var(--accent)">Service</div>
+      <div class="layer-desc">业务规则、事务协调、slug 生成、幂等 toggle、昵称随机</div>
+      <div class="layer-files">service/*.go</div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);padding:2px">↓ 接口抽象（便于 mock 测试）</div>
+    <div class="layer l-repo">
+      <div class="layer-label" style="color:var(--accent2)">Repository</div>
+      <div class="layer-desc">GORM 查询封装、分页、条件筛选、自增计数</div>
+      <div class="layer-files">repository/*.go</div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);padding:2px">↓ GORM ORM</div>
+    <div class="layer l-model">
+      <div class="layer-label" style="color:var(--accent4)">Model</div>
+      <div class="layer-desc">GORM struct 定义、表名、关联关系（Belongs-To / Has-Many）</div>
+      <div class="layer-files">model/*.go</div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 关键配置 -->
+<section class="section" id="config-files">
+  <h2 class="sec-title"><span class="num">§ 3</span> 关键配置文件</h2>
+
+  <h3 class="sub-title">docker-compose.yml</h3>
+  <pre><span class="lang">yaml</span><span class="k">version</span>: <span class="s">'3.9'</span>
+
+<span class="k">services</span>:
+  <span class="n">app</span>:
+    <span class="k">build</span>: <span class="s">.</span>
+    <span class="k">container_name</span>: hoshizora-api
+    <span class="k">restart</span>: unless-stopped
+    <span class="k">environment</span>:
+      - <span class="v">GIN_MODE=release</span>
+      - <span class="v">PORT=8080</span>
+      - <span class="v">DB_DRIVER=sqlite</span>          <span class="c"># 切 postgres 时改此处</span>
+      - <span class="v">DB_PATH=/data/blog.db</span>
+      - <span class="v">JWT_SECRET=${JWT_SECRET}</span>
+      - <span class="v">JWT_EXPIRE_HOURS=72</span>
+    <span class="k">volumes</span>:
+      - <span class="s">./data:/data</span>              <span class="c"># SQLite 持久化</span>
+    <span class="k">expose</span>:
+      - <span class="s">"8080"</span>
+    <span class="k">healthcheck</span>:
+      <span class="k">test</span>: [<span class="s">"CMD"</span>, <span class="s">"wget"</span>, <span class="s">"-qO-"</span>, <span class="s">"http://localhost:8080/api/v1/stats"</span>]
+      <span class="k">interval</span>: 30s
+      <span class="k">timeout</span>: 5s
+
+  <span class="n">nginx</span>:
+    <span class="k">image</span>: nginx:1.25-alpine
+    <span class="k">container_name</span>: hoshizora-nginx
+    <span class="k">ports</span>:
+      - <span class="s">"80:80"</span>
+      - <span class="s">"443:443"</span>
+    <span class="k">volumes</span>:
+      - <span class="s">./nginx.conf:/etc/nginx/nginx.conf:ro</span>
+      - <span class="s">./web/dist:/usr/share/nginx/html:ro</span>
+      - <span class="s">./certs:/etc/nginx/certs:ro</span>
+    <span class="k">depends_on</span>:
+      - app</pre>
+
+  <h3 class="sub-title">go.mod</h3>
+  <pre><span class="lang">go</span><span class="k">module</span> <span class="n">github.com/yourname/hoshizora-blog</span>
+
+<span class="k">go</span> <span class="v">1.22</span>
+
+<span class="k">require</span> (
+    github.com/gin-gonic/gin       <span class="v">v1.9.1</span>
+    github.com/gin-contrib/cors    <span class="v">v1.5.0</span>
+    github.com/golang-jwt/jwt/v5   <span class="v">v5.2.1</span>
+    github.com/joho/godotenv       <span class="v">v1.5.1</span>
+    golang.org/x/crypto            <span class="v">v0.22.0</span>   <span class="c">// bcrypt</span>
+    golang.org/x/time              <span class="v">v0.5.0</span>    <span class="c">// rate limiter</span>
+    gorm.io/gorm                   <span class="v">v1.25.9</span>
+    gorm.io/driver/sqlite          <span class="v">v1.5.5</span>
+    gorm.io/driver/postgres        <span class="v">v1.5.7</span>
+)</pre>
+
+  <h3 class="sub-title">astro.config.mjs</h3>
+  <pre><span class="lang">js</span><span class="k">import</span> { defineConfig } <span class="k">from</span> <span class="s">'astro/config'</span>;
+<span class="k">import</span> vue   <span class="k">from</span> <span class="s">'@astrojs/vue'</span>;
+<span class="k">import</span> tailwind <span class="k">from</span> <span class="s">'@astrojs/tailwind'</span>;
+<span class="k">import</span> node  <span class="k">from</span> <span class="s">'@astrojs/node'</span>;  <span class="c">// 仅文章详情页需 SSR</span>
+
+<span class="k">export default</span> defineConfig({
+  <span class="n">output</span>: <span class="s">'hybrid'</span>,         <span class="c">// 默认 SSG，部分页面 SSR</span>
+  <span class="n">adapter</span>: node({ mode: <span class="s">'standalone'</span> }),
+  <span class="n">integrations</span>: [
+    vue(),
+    tailwind({ applyBaseStyles: <span class="k">false</span> }),
+  ],
+  <span class="n">vite</span>: {
+    <span class="n">server</span>: { proxy: {
+      <span class="s">'/api'</span>: { target: <span class="s">'http://localhost:8080'</span>, changeOrigin: <span class="k">true</span> }
+    }},
+  },
+});</pre>
+
+  <h3 class="sub-title">tailwind.config.ts</h3>
+  <pre><span class="lang">ts</span><span class="k">import type</span> { Config } <span class="k">from</span> <span class="s">'tailwindcss'</span>;
+
+<span class="k">export default</span> {
+  content: [<span class="s">'./src/**/*.{astro,html,js,jsx,ts,tsx,vue}'</span>],
+  theme: {
+    extend: {
+      colors: {
+        primary:  <span class="s">'#ff6b9d'</span>,   <span class="c">// 粉主色</span>
+        accent:   <span class="s">'#c44dff'</span>,   <span class="c">// 紫强调</span>
+        sakura:   <span class="s">'#ffb7c5'</span>,   <span class="c">// 樱花</span>
+        star:     <span class="s">'#ffd700'</span>,   <span class="c">// 星光</span>
+        glass:    <span class="s">'rgba(255,255,255,0.08)'</span>,
+      },
+      fontFamily: {
+        sans: [<span class="s">'M PLUS Rounded 1c'</span>, <span class="s">'Noto Sans SC'</span>, <span class="s">'sans-serif'</span>],
+      },
+      backdropBlur: { glass: <span class="s">'12px'</span> },
+    },
+  },
+  plugins: [],
+} <span class="k">satisfies</span> Config;</pre>
+
+  <h3 class="sub-title">Dockerfile（多阶段构建）</h3>
+  <pre><span class="lang">dockerfile</span><span class="c"># ── Stage 1: Build Go binary ──</span>
+<span class="k">FROM</span> golang:1.22-alpine <span class="k">AS</span> builder
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> go.mod go.sum ./
+<span class="k">RUN</span> go mod download
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> CGO_ENABLED=1 GOOS=linux go build -ldflags=<span class="s">"-s -w"</span> -o server ./cmd/server
+
+<span class="c"># ── Stage 2: Minimal runtime ──</span>
+<span class="k">FROM</span> alpine:3.19
+<span class="k">RUN</span> apk add --no-cache sqlite-libs ca-certificates
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> --from=builder /app/server .
+<span class="k">COPY</span> migrations/ migrations/
+<span class="k">EXPOSE</span> 8080
+<span class="k">CMD</span> [<span class="s">"./server"</span>]</pre>
+
+  <h3 class="sub-title">nginx.conf（关键片段）</h3>
+  <pre><span class="lang">nginx</span><span class="k">server</span> {
+    listen 80;
+    server_name yourdomain.com;
+
+    <span class="c"># 静态文件（Astro build 产物）</span>
+    <span class="k">root</span> /usr/share/nginx/html;
+    index index.html;
+
+    <span class="c"># SPA fallback（Astro hybrid 模式）</span>
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    <span class="c"># API 反向代理</span>
+    location /api/ {
+        proxy_pass         http://app:8080;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    <span class="c"># 静态资源长缓存</span>
+    location ~* \.(js|css|png|jpg|webp|woff2)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+}</pre>
+</section>
+
+<!-- §4 路由注册 -->
+<section class="section" id="api-routes">
+  <h2 class="sec-title"><span class="num">§ 4</span> API 路由注册代码</h2>
+
+  <h3 class="sub-title">cmd/server/main.go</h3>
+  <pre><span class="lang">go</span><span class="k">package</span> main
+
+<span class="k">import</span> (
+    <span class="s">"github.com/yourname/hoshizora-blog/internal/config"</span>
+    <span class="s">"github.com/yourname/hoshizora-blog/internal/handler"</span>
+    <span class="s">"github.com/yourname/hoshizora-blog/internal/middleware"</span>
+)
+
+<span class="k">func</span> <span class="n">main</span>() {
+    cfg  := config.Load()          <span class="c">// 读取 .env，初始化 DB，AutoMigrate</span>
+    db   := cfg.DB
+
+    <span class="c">// 依赖注入链</span>
+    articleH := handler.NewArticleHandler(db)
+    commentH := handler.NewCommentHandler(db)
+    likeH    := handler.NewLikeHandler(db)
+    authH    := handler.NewAuthHandler(db, cfg.JWTSecret)
+
+    r := gin.New()
+    r.Use(gin.Logger(), gin.Recovery())
+    r.Use(middleware.CORS())
+    r.Use(middleware.RateLimit(100, 10))   <span class="c">// 100 req/s，burst 10</span>
+
+    <span class="c">// 服务前端静态文件（生产用 Nginx，开发用此）</span>
+    r.Static(<span class="s">"/assets"</span>, <span class="s">"./web/dist/assets"</span>)
+    r.StaticFile(<span class="s">"/"</span>, <span class="s">"./web/dist/index.html"</span>)
+
+    v1 := r.Group(<span class="s">"/api/v1"</span>)
+    {
+        <span class="c">// 公开接口</span>
+        v1.GET(<span class="s">"/articles"</span>,                   articleH.List)
+        v1.GET(<span class="s">"/articles/:id"</span>,               articleH.Get)
+        v1.GET(<span class="s">"/articles/:id/comments"</span>,      commentH.List)
+        v1.POST(<span class="s">"/articles/:id/comments"</span>,     commentH.Create)
+        v1.POST(<span class="s">"/comments/:id/like"</span>,         commentH.Like)
+        v1.GET(<span class="s">"/random-name"</span>,               handler.RandomName)
+        v1.GET(<span class="s">"/stats"</span>,                       handler.Stats(db))
+
+        <span class="c">// 认证接口</span>
+        auth := v1.Group(<span class="s">"/auth"</span>)
+        auth.POST(<span class="s">"/register"</span>, authH.Register)
+        auth.POST(<span class="s">"/login"</span>,    authH.Login)
+
+        <span class="c">// 需登录接口</span>
+        logged := v1.Group(<span class="s">""</span>)
+        logged.Use(middleware.JWTAuth(cfg.JWTSecret))
+        {
+            logged.POST(<span class="s">"/articles/:id/like"</span>,     likeH.ToggleLike)
+            logged.POST(<span class="s">"/articles/:id/bookmark"</span>, likeH.ToggleBookmark)
+        }
+
+        <span class="c">// 管理员接口</span>
+        admin := v1.Group(<span class="s">""</span>)
+        admin.Use(middleware.JWTAuth(cfg.JWTSecret), middleware.AdminOnly())
+        {
+            admin.POST(<span class="s">"/articles"</span>,        articleH.Create)
+            admin.PUT(<span class="s">"/articles/:id"</span>,     articleH.Update)
+            admin.DELETE(<span class="s">"/articles/:id"</span>,  articleH.Delete)
+        }
+    }
+
+    r.Run(<span class="s">":"</span> + cfg.Port)
+}</pre>
+
+  <h3 class="sub-title">pkg/response/api.go — 统一响应格式</h3>
+  <pre><span class="lang">go</span><span class="k">package</span> response
+
+<span class="k">import</span> <span class="s">"github.com/gin-gonic/gin"</span>
+
+<span class="k">type</span> Response[T any] <span class="k">struct</span> {
+    Code    int    <span class="s">`json:"code"`</span>
+    Data    T      <span class="s">`json:"data"`</span>
+    Message string <span class="s">`json:"message"`</span>
+}
+
+<span class="k">func</span> <span class="n">OK</span>[T any](c *gin.Context, data T) {
+    c.JSON(<span class="v">200</span>, Response[T]{Code: <span class="v">200</span>, Data: data, Message: <span class="s">"success"</span>})
+}
+
+<span class="k">func</span> <span class="n">Fail</span>(c *gin.Context, code int, msg string) {
+    c.JSON(code, Response[any]{Code: code, Message: msg})
+}
+
+<span class="c">// 分页包装</span>
+<span class="k">type</span> PageData[T any] <span class="k">struct</span> {
+    List  []T <span class="s">`json:"list"`</span>
+    Total int64 <span class="s">`json:"total"`</span>
+    Page  int   <span class="s">`json:"page"`</span>
+    Limit int   <span class="s">`json:"limit"`</span>
+}</pre>
+
+  <h3 class="sub-title" id="api-table">API 接口总览</h3>
+  <table>
+    <tr>
+      <th>路径</th><th>方法</th><th>描述</th><th>权限</th>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles</code></td>
+      <td><span class="badge get">GET</span></td>
+      <td>文章列表（?page ?limit ?category ?q）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id</code></td>
+      <td><span class="badge get">GET</span></td>
+      <td>单篇文章详情（自动 +1 view_count）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>创建文章（Markdown content）</td>
+      <td><span class="badge admin">admin</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id</code></td>
+      <td><span class="badge put">PUT</span></td>
+      <td>更新文章</td>
+      <td><span class="badge admin">admin</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id</code></td>
+      <td><span class="badge del">DELETE</span></td>
+      <td>删除文章（级联删除评论/点赞）</td>
+      <td><span class="badge admin">admin</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id/comments</code></td>
+      <td><span class="badge get">GET</span></td>
+      <td>评论列表（分页）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id/comments</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>发布评论（游客/登录均可）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/comments/:id/like</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>评论点赞（幂等）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id/like</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>文章点赞 toggle</td>
+      <td><span class="badge auth">登录</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/articles/:id/bookmark</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>收藏/取消收藏 toggle</td>
+      <td><span class="badge auth">登录</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/random-name</code></td>
+      <td><span class="badge get">GET</span></td>
+      <td>生成随机二次元昵称</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/auth/register</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>用户注册（bcrypt 密码）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/auth/login</code></td>
+      <td><span class="badge post">POST</span></td>
+      <td>登录 → 返回 JWT</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+    <tr>
+      <td><code>/api/v1/stats</code></td>
+      <td><span class="badge get">GET</span></td>
+      <td>站点统计（文章数/总阅读量）</td>
+      <td><span class="badge pub">公开</span></td>
+    </tr>
+  </table>
+</section>
+
+<!-- §5 GORM Models -->
+<section class="section" id="gorm-models">
+  <h2 class="sec-title"><span class="num">§ 5</span> GORM Model 定义</h2>
+
+  <h3 class="sub-title">internal/model/article.go</h3>
+  <pre><span class="lang">go</span><span class="k">package</span> model
+
+<span class="k">import</span> <span class="s">"time"</span>
+
+<span class="k">type</span> Article <span class="k">struct</span> {
+    ID        uint      <span class="s">`gorm:"primarykey" json:"id"`</span>
+    Title     string    <span class="s">`gorm:"not null" json:"title"`</span>
+    Slug      string    <span class="s">`gorm:"uniqueIndex;not null" json:"slug"`</span>
+    Excerpt   string    <span class="s">`json:"excerpt"`</span>
+    Content   string    <span class="s">`gorm:"not null" json:"content"`</span>
+    Category  string    <span class="s">`gorm:"default:'life'" json:"category"`</span>
+    Cover     string    <span class="s">`json:"cover"`</span>          <span class="c">// CSS gradient string</span>
+    Status    string    <span class="s">`gorm:"default:'published'" json:"status"`</span>
+    ViewCount int       <span class="s">`gorm:"default:0" json:"view_count"`</span>
+    LikeCount int       <span class="s">`gorm:"default:0" json:"like_count"`</span>
+    CreatedAt time.Time <span class="s">`json:"created_at"`</span>
+    UpdatedAt time.Time <span class="s">`json:"updated_at"`</span>
+
+    <span class="c">// 关联（不自动加载，按需 Preload）</span>
+    Comments []Comment <span class="s">`gorm:"foreignKey:ArticleID" json:"comments,omitempty"`</span>
+}
+
+<span class="k">func</span> (Article) <span class="n">TableName</span>() string { <span class="k">return</span> <span class="s">"articles"</span> }</pre>
+
+  <h3 class="sub-title">internal/model/comment.go</h3>
+  <pre><span class="lang">go</span><span class="k">type</span> Comment <span class="k">struct</span> {
+    ID          uint      <span class="s">`gorm:"primarykey" json:"id"`</span>
+    ArticleID   uint      <span class="s">`gorm:"not null;index" json:"article_id"`</span>
+    UserID      *uint     <span class="s">`json:"user_id"`</span>           <span class="c">// nil = 游客</span>
+    Nickname    string    <span class="s">`gorm:"not null" json:"nickname"`</span>
+    AvatarColor string    <span class="s">`gorm:"default:'#ff6b9d'" json:"avatar_color"`</span>
+    Content     string    <span class="s">`gorm:"not null" json:"content"`</span>
+    Likes       int       <span class="s">`gorm:"default:0" json:"likes"`</span>
+    CreatedAt   time.Time <span class="s">`json:"created_at"`</span>
+}
+
+<span class="k">func</span> (Comment) <span class="n">TableName</span>() string { <span class="k">return</span> <span class="s">"comments"</span> }</pre>
+
+  <h3 class="sub-title">internal/model/user.go</h3>
+  <pre><span class="lang">go</span><span class="k">type</span> User <span class="k">struct</span> {
+    ID        uint      <span class="s">`gorm:"primarykey" json:"id"`</span>
+    Username  string    <span class="s">`gorm:"uniqueIndex;not null" json:"username"`</span>
+    Email     string    <span class="s">`gorm:"uniqueIndex;not null" json:"email"`</span>
+    Password  string    <span class="s">`gorm:"not null" json:"-"`</span>     <span class="c">// bcrypt，JSON 不暴露</span>
+    AvatarURL string    <span class="s">`json:"avatar_url"`</span>
+    IsAdmin   bool      <span class="s">`gorm:"default:false" json:"is_admin"`</span>
+    CreatedAt time.Time <span class="s">`json:"created_at"`</span>
+}
+
+<span class="k">func</span> (User) <span class="n">TableName</span>() string { <span class="k">return</span> <span class="s">"users"</span> }</pre>
+
+  <h3 class="sub-title">internal/repository/article.go（示例）</h3>
+  <pre><span class="lang">go</span><span class="k">type</span> ArticleRepo <span class="k">interface</span> {
+    List(page, limit int, category, query string) ([]model.Article, int64, error)
+    GetByID(id uint) (*model.Article, error)
+    Create(a *model.Article) error
+    Update(a *model.Article) error
+    Delete(id uint) error
+    IncrView(id uint) error
+}
+
+<span class="k">type</span> articleRepo <span class="k">struct</span>{ db *gorm.DB }
+
+<span class="k">func</span> (r *articleRepo) <span class="n">List</span>(page, limit int, cat, q string) ([]model.Article, int64, error) {
+    <span class="k">var</span> articles []model.Article
+    <span class="k">var</span> total    int64
+
+    tx := r.db.Model(&model.Article{}).Where(<span class="s">"status = ?"</span>, <span class="s">"published"</span>)
+    <span class="k">if</span> cat != <span class="s">""</span> { tx = tx.Where(<span class="s">"category = ?"</span>, cat) }
+    <span class="k">if</span> q   != <span class="s">""</span> { tx = tx.Where(<span class="s">"title LIKE ? OR excerpt LIKE ?"</span>, <span class="s">"%"</span>+q+<span class="s">"%"</span>, <span class="s">"%"</span>+q+<span class="s">"%"</span>) }
+
+    tx.Count(&total)
+    err := tx.Order(<span class="s">"created_at DESC"</span>).
+        Offset((page-<span class="v">1</span>)*limit).Limit(limit).
+        Find(&articles).Error
+    <span class="k">return</span> articles, total, err
+}
+
+<span class="k">func</span> (r *articleRepo) <span class="n">IncrView</span>(id uint) error {
+    <span class="k">return</span> r.db.Model(&model.Article{}).
+        Where(<span class="s">"id = ?"</span>, id).
+        UpdateColumn(<span class="s">"view_count"</span>, gorm.Expr(<span class="s">"view_count + 1"</span>)).Error
+}</pre>
+</section>
+
+<!-- §6 Astro + Vue Islands -->
+<section class="section" id="island-components">
+  <h2 class="sec-title"><span class="num">§ 6</span> Astro + Vue Islands 使用示例</h2>
+
+  <h3 class="sub-title">src/pages/article/[id].astro — 文章详情页</h3>
+  <pre><span class="lang">astro</span><span class="c">---</span>
+<span class="c">// export const prerender = false; // SSR 模式（hybrid output）</span>
+<span class="k">import</span> BaseLayout   <span class="k">from</span> <span class="s">'../../layouts/BaseLayout.astro'</span>;
+<span class="k">import</span> Danmaku      <span class="k">from</span> <span class="s">'../../components/Danmaku.vue'</span>;
+<span class="k">import</span> LikeButton   <span class="k">from</span> <span class="s">'../../components/LikeButton.vue'</span>;
+<span class="k">import</span> CommentSection <span class="k">from</span> <span class="s">'../../components/CommentSection.vue'</span>;
+
+<span class="k">const</span> { id } = Astro.params;
+
+<span class="c">// 构建时（SSG）或请求时（SSR）抓取文章</span>
+<span class="k">const</span> res  = <span class="k">await</span> fetch(`${import.meta.env.API_BASE}/api/v1/articles/${id}`);
+<span class="k">const</span> { data: article } = <span class="k">await</span> res.json();
+<span class="c">---</span>
+
+<span class="g">&lt;BaseLayout title={article.title}&gt;</span>
+  <span class="c">&lt;!-- 弹幕：页面加载时立即挂载（需要实时性） --&gt;</span>
+  <span class="g">&lt;Danmaku</span> <span class="n">client:load</span> <span class="k">articleId</span>=<span class="v">{article.id}</span> <span class="g">/&gt;</span>
+
+  <span class="c">&lt;!-- 文章主体（纯静态 HTML，零 JS） --&gt;</span>
+  <span class="g">&lt;article</span> class=<span class="s">"prose glass-card"</span><span class="g">&gt;</span>
+    <span class="g">&lt;h1&gt;</span>{article.title}<span class="g">&lt;/h1&gt;</span>
+    <span class="g">&lt;div</span> set:html={article.content} <span class="g">/&gt;</span>
+  <span class="g">&lt;/article&gt;</span>
+
+  <span class="c">&lt;!-- 点赞按钮：进入视口时才激活（节省资源） --&gt;</span>
+  <span class="g">&lt;LikeButton</span>
+    <span class="n">client:visible</span>
+    <span class="k">articleId</span>=<span class="v">{article.id}</span>
+    <span class="k">initialCount</span>=<span class="v">{article.like_count}</span>
+  <span class="g">/&gt;</span>
+
+  <span class="c">&lt;!-- 评论区：进入视口时激活 --&gt;</span>
+  <span class="g">&lt;CommentSection</span>
+    <span class="n">client:visible</span>
+    <span class="k">articleId</span>=<span class="v">{article.id}</span>
+  <span class="g">/&gt;</span>
+<span class="g">&lt;/BaseLayout&gt;</span></pre>
+
+  <h3 class="sub-title">src/components/LikeButton.vue</h3>
+  <pre><span class="lang">vue</span><span class="g">&lt;template&gt;</span>
+  <span class="g">&lt;button</span>
+    @click=<span class="s">"toggle"</span>
+    :class=<span class="s">["like-btn", { liked }]"</span>
+    :disabled=<span class="s">"loading"</span>
+  <span class="g">&gt;</span>
+    <span class="g">&lt;span</span> class=<span class="s">"heart"</span><span class="g">&gt;</span>♥<span class="g">&lt;/span&gt;</span>
+    <span class="g">&lt;span</span> class=<span class="s">"count"</span><span class="g">&gt;</span>{{ count }}<span class="g">&lt;/span&gt;</span>
+    <span class="c">&lt;!-- 粒子容器（CSS 动画触发） --&gt;</span>
+    <span class="g">&lt;div</span> v-if=<span class="s">"burst"</span> class=<span class="s">"particles"</span><span class="g">&gt;</span>
+      <span class="g">&lt;span</span> v-for=<span class="s">"i in 8"</span> :key=<span class="s">"i"</span> class=<span class="s">"particle"</span><span class="g">/&gt;</span>
+    <span class="g">&lt;/div&gt;</span>
+  <span class="g">&lt;/button&gt;</span>
+<span class="g">&lt;/template&gt;</span>
+
+<span class="g">&lt;script</span> setup lang=<span class="s">"ts"</span><span class="g">&gt;</span>
+<span class="k">import</span> { ref } <span class="k">from</span> <span class="s">'vue'</span>;
+
+<span class="k">const props</span> = defineProps<{
+  articleId: number;
+  initialCount: number;
+}>();
+
+<span class="k">const</span> token  = localStorage.getItem(<span class="s">'jwt'</span>);
+<span class="k">const</span> count  = ref(props.initialCount);
+<span class="k">const</span> liked  = ref(<span class="k">false</span>);
+<span class="k">const</span> burst  = ref(<span class="k">false</span>);
+<span class="k">const</span> loading = ref(<span class="k">false</span>);
+
+<span class="k">async function</span> <span class="n">toggle</span>() {
+  <span class="k">if</span> (!token) { <span class="c">/* 跳转登录 */</span> <span class="k">return</span>; }
+  loading.value = <span class="k">true</span>;
+  <span class="k">const</span> res = <span class="k">await</span> fetch(`/api/v1/articles/${props.articleId}/like`, {
+    method: <span class="s">'POST'</span>,
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  <span class="k">if</span> (res.ok) {
+    liked.value  = !liked.value;
+    count.value += liked.value ? <span class="v">1</span> : <span class="v">-1</span>;
+    <span class="k">if</span> (liked.value) { burst.value = <span class="k">true</span>; setTimeout(() => burst.value = <span class="k">false</span>, <span class="v">600</span>); }
+  }
+  loading.value = <span class="k">false</span>;
+}
+<span class="g">&lt;/script&gt;</span></pre>
+
+  <h3 class="sub-title">src/components/Danmaku.vue（弹幕 Island）</h3>
+  <pre><span class="lang">vue</span><span class="g">&lt;script</span> setup lang=<span class="s">"ts"</span><span class="g">&gt;</span>
+<span class="k">import</span> { ref, onMounted, onUnmounted } <span class="k">from</span> <span class="s">'vue'</span>;
+
+<span class="k">const props</span> = defineProps<{ articleId: number }>();
+<span class="k">const</span> bullets = ref<{ id:number; text:string; top:number; speed:number }[]>([]);
+<span class="k">let</span> idCounter = <span class="v">0</span>;
+
+<span class="c">// 轮询弹幕（轻量实现，无需 WebSocket）</span>
+<span class="k">let</span> timer: ReturnType<typeof setInterval>;
+onMounted(() => {
+  fetchDanmaku();
+  timer = setInterval(fetchDanmaku, <span class="v">8000</span>);
+});
+onUnmounted(() => clearInterval(timer));
+
+<span class="k">async function</span> <span class="n">fetchDanmaku</span>() {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(`/api/v1/articles/${props.articleId}/comments?limit=5`);
+  <span class="k">const</span> { data } = <span class="k">await</span> res.json();
+  data.list.forEach((c: { content: string }) => addBullet(c.content));
+}
+
+<span class="k">function</span> <span class="n">addBullet</span>(text: string) {
+  <span class="k">const</span> id = idCounter++;
+  bullets.value.push({ id, text, top: Math.random() * <span class="v">80</span>, speed: <span class="v">6</span> + Math.random() * <span class="v">4</span> });
+  setTimeout(() => { bullets.value = bullets.value.filter(b => b.id !== id); }, <span class="v">12000</span>);
+}
+<span class="g">&lt;/script&gt;</span>
+
+<span class="g">&lt;template&gt;</span>
+  <span class="g">&lt;div</span> class=<span class="s">"danmaku-layer"</span> aria-hidden=<span class="s">"true"</span><span class="g">&gt;</span>
+    <span class="g">&lt;span</span>
+      v-for=<span class="s">"b in bullets"</span> :key=<span class="s">"b.id"</span>
+      class=<span class="s">"bullet"</span>
+      :style=<span class="s">"`top:${b.top}%;animation-duration:${b.speed}s`"</span>
+    <span class="g">&gt;</span>{{ b.text }}<span class="g">&lt;/span&gt;</span>
+  <span class="g">&lt;/div&gt;</span>
+<span class="g">&lt;/template&gt;</span></pre>
+
+  <h3 class="sub-title">client:* 指令选择策略</h3>
+  <table>
+    <tr><th>组件</th><th>指令</th><th>原因</th></tr>
+    <tr><td>Danmaku.vue</td><td><code>client:load</code></td><td>需在页面加载时立即开始轮询弹幕</td></tr>
+    <tr><td>LikeButton.vue</td><td><code>client:visible</code></td><td>在视口内时才需要交互，节省主线程</td></tr>
+    <tr><td>CommentSection.vue</td><td><code>client:visible</code></td><td>页面底部，延迟加载减少首屏 JS</td></tr>
+    <tr><td>KanbanNya.vue</td><td><code>client:idle</code></td><td>装饰性组件，浏览器空闲时再加载</td></tr>
+    <tr><td>Starfield.tsx</td><td><code>client:load</code></td><td>首屏视觉效果，必须立即渲染</td></tr>
+  </table>
+</section>
+
+<!-- §7 视觉迁移方案 -->
+<section class="section" id="visual-migration">
+  <h2 class="sec-title"><span class="num">§ 7</span> 前端视觉效果迁移方案</h2>
+
+  <p>现有 Demo 的所有视觉特效均可无损迁移至 Astro + Vue Islands 架构，按以下策略拆分：</p>
+
+  <div class="card-grid">
+    <div class="card accent-purple">
+      <div class="card-icon">🌌</div>
+      <div class="card-name">星空粒子</div>
+      <div class="card-desc">迁移至 Starfield.tsx，WebGL/canvas 实现，client:load 挂载。CSS 变量控制密度和颜色。</div>
+    </div>
+    <div class="card accent-pink">
+      <div class="card-icon">🌸</div>
+      <div class="card-name">樱花飘落</div>
+      <div class="card-desc">迁移至 Sakura.tsx，纯 CSS @keyframes，动态生成 DOM 节点，client:idle 加载。</div>
+    </div>
+    <div class="card accent-blue">
+      <div class="card-icon">💎</div>
+      <div class="card-name">玻璃拟态卡片</div>
+      <div class="card-desc">提取至 global.css .glass-card 类，backdrop-filter: blur(12px)，所有 .astro 组件复用。</div>
+    </div>
+    <div class="card accent-green">
+      <div class="card-icon">🎌</div>
+      <div class="card-name">浮动角色背景</div>
+      <div class="card-desc">CSS position:fixed 图层，z-index 管理，KanbanNya.vue 提供交互（点击对话）。</div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">global.css — 核心视觉系统（节选）</h3>
+  <pre><span class="lang">css</span><span class="c">/* ── CSS 变量系统 ── */</span>
+:root {
+  --pink:      #ff6b9d;
+  --purple:    #c44dff;
+  --sakura:    #ffb7c5;
+  --star:      #ffd700;
+  --bg:        linear-gradient(135deg, #0a0015 0%, #1a0030 50%, #000d1a 100%);
+  --glass-bg:  rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+}
+
+<span class="c">/* ── 玻璃拟态基础类 ── */</span>
+.glass-card {
+  background:    var(--glass-bg);
+  border:        1px solid var(--glass-border);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(196, 77, 255, 0.08),
+              inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+<span class="c">/* ── 弹幕层 ── */</span>
+.danmaku-layer {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+.bullet {
+  position: absolute;
+  right: -20%;
+  white-space: nowrap;
+  font-size: 14px;
+  color: rgba(255,255,255,.85);
+  text-shadow: 0 0 8px var(--pink);
+  animation: danmaku-fly linear forwards;
+}
+@keyframes danmaku-fly {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-120vw); }
+}
+
+<span class="c">/* ── 樱花 ── */</span>
+@keyframes sakura-fall {
+  0%   { transform: translateY(-10px) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg);  opacity: 0; }
+}
+
+<span class="c">/* ── 点赞粒子爆炸 ── */</span>
+@keyframes particle-burst {
+  0%   { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+.particle { animation: particle-burst .6s ease-out forwards; }
+.particle:nth-child(1)  { --dx: -30px; --dy: -40px; }
+.particle:nth-child(2)  { --dx:  10px; --dy: -50px; }
+.particle:nth-child(3)  { --dx:  40px; --dy: -30px; }
+.particle:nth-child(4)  { --dx:  50px; --dy:  10px; }
+<span class="c">/* ...8 颗粒子 */</span>
+
+<span class="c">/* ── 导航栏玻璃 ── */</span>
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10, 0, 21, 0.7);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+}</pre>
+
+  <h3 class="sub-title">迁移对照：Demo → Astro 组件</h3>
+  <div class="migration-grid">
+    <div class="migration-col before">
+      <div class="col-head">原 Demo 代码</div>
+      <div class="migration-item">// 全局 &lt;script&gt; 内联 JS</div>
+      <div class="migration-item">// 星空 canvas 初始化</div>
+      <div class="migration-item">// 弹幕定时器</div>
+      <div class="migration-item">// fetch 评论 API</div>
+      <div class="migration-item">// 点赞按钮事件</div>
+      <div class="migration-item">// 看板娘 toggle</div>
+      <div class="migration-item">// 所有 CSS 混写一文件</div>
+    </div>
+    <div class="migration-sep"></div>
+    <div class="migration-col after">
+      <div class="col-head">迁移至 Astro 组件</div>
+      <div class="migration-item to">→ Starfield.tsx (client:load)</div>
+      <div class="migration-item to">→ 同上，封装为 React/TS 组件</div>
+      <div class="migration-item to">→ Danmaku.vue (client:load)</div>
+      <div class="migration-item to">→ CommentSection.vue 内部</div>
+      <div class="migration-item to">→ LikeButton.vue (client:visible)</div>
+      <div class="migration-item to">→ KanbanNya.vue (client:idle)</div>
+      <div class="migration-item to">→ global.css + Tailwind utilities</div>
+    </div>
+  </div>
+
+  <h3 class="sub-title" id="deploy">生产部署流程</h3>
+  <div class="flow-line">
+    <div class="flow-node">git push main</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">CI: npm run build</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">拷贝 dist/ → web/dist/</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">docker compose up --build</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node" style="border-color:rgba(52,211,153,.4);color:var(--accent4)">🚀 上线</div>
+  </div>
+
+  <div class="note">
+    <div class="note-icon">⚡</div>
+    <div>
+      <strong style="color:var(--yellow)">Bundle 控制：</strong>
+      Starfield.tsx 与 Sakura.tsx 采用 <code>client:idle</code> 或 <code>client:load</code> 按需加载；
+      所有 Vue island 代码会自动 code-split；全局 CSS 动画（弹幕、樱花、点赞粒子）使用纯 CSS @keyframes，
+      不计入 JS bundle。目标：首屏 JS &lt; 30KB，全量 bundle &lt; 50KB。
+    </div>
+  </div>
+
+  <div class="note tip">
+    <div class="note-icon">✅</div>
+    <div>
+      <strong style="color:var(--accent4)">SQLite → PostgreSQL 迁移：</strong>
+      只需修改 <code>.env</code> 中 <code>DB_DRIVER=postgres</code> 和 <code>DB_DSN</code>，
+      GORM 的 AutoMigrate 与所有查询代码无需改动。生产环境建议使用 pg_dump 定时备份。
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+</body>
+</html>

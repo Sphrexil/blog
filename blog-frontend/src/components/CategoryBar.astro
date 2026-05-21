@@ -1,0 +1,25 @@
+---
+// src/components/CategoryBar.astro
+// 分类标签栏，Active 由 parent 控制，点击 dispatch CustomEvent 冒泡
+import { PRESET_CATEGORIES } from '../lib/constants.ts';
+
+const { active = 'all' } = Astro.props;
+---
+
+<div class="category-bar">
+  {PRESET_CATEGORIES.map(c => (
+    <button
+      class:list={['cat-btn', { active: c.key === active }]}
+      data-cat={c.key}
+      onclick={(e) => {
+        const evt = new CustomEvent<CategoryFilterEvent>('category-change', {
+          detail: c.key,
+          bubbles: true,
+        });
+        e.currentTarget.dispatchEvent(evt);
+      }}
+    >
+      {c.icon} {c.label}
+    </button>
+  ))}
+</div>

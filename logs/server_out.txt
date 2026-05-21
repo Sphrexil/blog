@@ -1,0 +1,7 @@
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+
+2026/05/20 13:35:11 [35mD:/ai/Rainy_blog/blog-backend/internal/config/config.go:90
+[0m[31m[error] [0mfailed to initialize database, got error Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a stub

@@ -1,0 +1,162 @@
+---
+// src/pages/article/[id].astro — 文章详情页 (SSR / hybrid output)
+export const prerender = false;
+
+import BaseLayout     from '../../layouts/BaseLayout.astro';
+import LikeButton     from '../../components/LikeButton.vue';
+import CommentSection from '../../components/CommentSection.vue';
+import { apiGet }     from '../../lib/api.ts';
+
+const { id } = Astro.params;
+if (!id) return Astro.redirect('/');
+
+let article: any = null;
+let errorMsg: string | null = null;
+
+try {
+  const res = await apiGet(`/articles/${id}`);
+  article = res.data;
+} catch {
+  errorMsg = '加载失败，文章可能已被删除';
+}
+---
+
+<BaseLayout title={article?.title ?? '加载中… — 星光夢幻ノ手帳'}>
+  {article ? (
+    <main class="main-content" style="max-width:900px">
+      <button
+        class="interaction-btn"
+        onclick="location.href='/'"
+        style="margin-bottom:20px;border-radius:50px"
+      >
+        <i class="fas fa-arrow-left"></i> 返回手帐首页
+      </button>
+
+      <div class="detail-hero" id="detailHero">
+        <svg class="detail-decoration-left" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#b44dff" stroke-width="0.8" opacity="0.4"/>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="#00d4ff" stroke-width="0.6" opacity="0.3"/>
+          <circle cx="50" cy="50" r="15" fill="none" stroke="#ffe156" stroke-width="0.8" opacity="0.3"/>
+        </svg>
+        <svg class="detail-decoration-right" viewBox="0 0 80 80">
+          <polygon points="60,10 64,22 76,22 66,30 69,42 60,34 51,42 54,30 44,22 56,22" fill="#ffe156" opacity="0.3"/>
+        </svg>
+
+        <h1 class="detail-title glow-title">{article.title}</h1>
+        <div class="detail-meta">
+          <div class="author-card">
+            <div
+              class="author-avatar-xl"
+              style="background:linear-gradient(135deg,var(--neon-pink),var(--neon-purple),var(--neon-blue))"
+            >
+              ✦
+              <div
+                style="
+                  position:absolute;bottom:-3px;right:-3px;width:22px;height:22px;
+                  border-radius:50%;background:linear-gradient(135deg,var(--neon-pink),var(--neon-purple));
+                  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff"
+              >Lv5</div>
+            </div>
+            <div>
+              <div class="author-name">✦ 星梦旅人 <span class="level-badge lv5">🌟 大触</span></div>
+              <div class="author-level">⭐⭐⭐⭐⭐ 首席绘师 · 二次元住民</div>
+            </div>
+          </div>
+          <div class="detail-info">
+            <span><i class="far fa-calendar"></i> {new Date(article.created_at).toLocaleDateString('zh-CN')}</span>
+            <span><i class="far fa-eye"></i> {article.view_count || 0} 阅读</span>
+            <span><i class="far fa-comment"></i> {article.comments || 0} 评论</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="energy-bar-wrapper">
+        <div class="energy-label">
+          <span>📖 阅读进度</span><span id="progressPct">0%</span>
+        </div>
+        <div class="energy-bar">
+          <div class="energy-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="article-meta-bar">
+        <span class="meta-chip"><i class="fas fa-tag" style="color:var(--neon-pink)"></i> {article.category}</span>
+        <span class="meta-chip"><i class="fas fa-heart" style="color:var(--neon-pink)"></i> {article.like_count || 0} 人喜欢</span>
+        <span class="meta-chip"><i class="fas fa-signal" style="color:var(--neon-green)"></i> Level.5</span>
+      </div>
+
+      <div class="article-content" id="articleContent" set:html={article.content}></div>
+
+      <div class="interaction-section">
+        <LikeButton
+          client:visible
+          articleId={Number(id)}
+          initialCount={article.like_count || 0}
+          on:toggle={(e: any) => console.log('LikeButton', e.detail)}
+        />
+        <button class="interaction-btn" onclick="window.showToast('💬 评论区见下方~')">
+          <i class="far fa-comment"></i> <span id="commentCount">{article.comments || 0}</span> 条弹幕
+        </button>
+        <button
+          class="interaction-btn"
+          onclick="this.classList.toggle('active'); this.innerHTML = this.classList.contains('active') ? '<i class=\'fas fa-bookmark\'></i> 已收藏' : '<i class=\'far fa-bookmark\'></i> 收藏'"
+        >
+          <i class="far fa-bookmark"></i> 收藏
+        </button>
+        <button class="interaction-btn" onclick="window.showToast('🔗 链接已复制~')">
+          <i class="fas fa-share-alt"></i> 分享
+        </button>
+      </div>
+
+      <CommentSection client:visible articleId={Number(id)} />
+    </main>
+  ) : (
+    <div
+      style="text-align:center;padding:80px 20px;color:var(--text-dim)"
+    >
+      <h2>404 — {errorMsg || '文章不存在'}</h2>
+      <br />
+      <button
+        class="back-btn"
+        onclick="location.href='/'"
+      >
+        <i class="fas fa-home"></i> 返回首页
+      </button>
+    </div>
+  )}
+
+  <script is:inline>
+    // ── 阅读进度条 ───────────────────────────────────────────
+    (() => {
+      var bar = document.getElementById('progressBar');
+      var lbl = document.getElementById('progressPct');
+      if (!bar || !lbl) return;
+      window.addEventListener('scroll', () => {
+        var content = document.getElementById('articleContent');
+        if (!content) return;
+        var rect = content.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          var pct = Math.min(100, Math.max(0, (window.innerHeight - rect.top) / rect.height * 100));
+          bar.style.width = pct + '%';
+          lbl.textContent = Math.round(pct) + '%';
+        }
+      }, { passive: true });
+    })();
+
+    // ── 全局交互辅助 ─────────────────────────────────────────
+    window.showToast = function(msg) {
+      var t = document.querySelector('.toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.className = 'toast show';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.className = 'toast'; }, 2800);
+    };
+    window.navigateCat = function(cat) {
+      var btns = document.querySelectorAll('.cat-btn');
+      btns.forEach(function(b) {
+        if (b.dataset.cat === cat) b.click();
+      });
+    };
+  </script>
+</BaseLayout>

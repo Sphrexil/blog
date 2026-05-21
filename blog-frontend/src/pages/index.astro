@@ -1,0 +1,215 @@
+---
+// src/pages/index.astro — 落地手帐首页（Astro + Vue Islands 架构）
+// 组件引用：BaseLayout / Navbar / DailyQuote / CategoryBar / TagCloud / BackToTop（纯 Astro）
+// Vue Islands：Danmaku.vue (client:load) / KanbanNya.vue (client:idle)
+import BaseLayout  from '../layouts/BaseLayout.astro';
+import Navbar      from '../components/Navbar.astro';
+import DailyQuote  from '../components/DailyQuote.astro';
+import CategoryBar from '../components/CategoryBar.astro';
+import TagCloud    from '../components/TagCloud.astro';
+import BackToTop   from '../components/BackToTop.astro';
+import Danmaku     from '../components/Danmaku.vue';
+import KanbanNya   from '../components/KanbanNya.vue';
+import { DAILY_QUOTES } from '../lib/constants.ts';
+
+// 随机取一句每日一句
+const QUOTE = DAILY_QUOTES[Math.floor(Math.random() * DAILY_QUOTES.length)];
+---
+
+<BaseLayout>
+  <!-- Navbar → slot="navbar" 传给 BaseLayout -->
+  <Navbar slot="navbar" />
+
+  <main class="main-content" id="mainContent">
+    <!-- 站点统计卡片（API SSR fetch 初始化） -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card"><div class="stat-number" id="sArticles" style="color:var(--neon-pink)">—</div><div class="stat-label">文章</div></div>
+      <div class="stat-card"><div class="stat-number" id="sComments" style="color:var(--neon-cyan)">—</div><div class="stat-label">评论</div></div>
+      <div class="stat-card"><div class="stat-number" id="sViews"     style="color:var(--neon-yellow)">—</div><div class="stat-label">浏览</div></div>
+    </div>
+
+    <!-- 每日一句（纯 Astro，无 JS） -->
+    <DailyQuote text={QUOTE.text} author={QUOTE.author} />
+
+    <!-- 分类标签栏（CSS 驱动 active，dispatch CustomEvent 冒泡） -->
+    <CategoryBar id="categoryBar" active="all" />
+
+    <!-- 瀑布流文章列表（JS 渲染，数据来自 /api/v1/articles） -->
+    <div class="manga-frame">
+      <div class="masonry-grid" id="articleGrid">
+        <p class="loading"><span class="spinner"></span>加载文章中…</p>
+      </div>
+    </div>
+
+    <!-- 标签云（纯 Astro 静态渲染） -->
+    <TagCloud />
+
+    <!-- 回到顶部（独立 TS 脚本，不依赖父脚本） -->
+    <BackToTop />
+
+    <!-- 弹幕：页面加载时即挂载（需要实时性） -->
+    <Danmaku client:load />
+
+    <!-- 看板娘：浏览器空闲时挂载（装饰性，非关键路径） -->
+    <KanbanNya
+      client:idle
+      on:navigate={(e) => {
+        const labelToKey: Record<string, string> = {
+          生活随笔:'life', 技术笔记:'tech', 动漫安利:'anime', 旅行日记:'travel',
+        };
+        const key = labelToKey[e.detail];
+        if (key) { (document.querySelector('.cat-btn[data-cat="' + key + '"]') as HTMLElement)?.click(); showHome(); }
+        showToast('⌨️ 看板娘：已切换到' + e.detail + '！');
+      }}
+      on:toast={(e) => showToast(e.detail)}
+    />
+  </main>
+
+  <footer slot="footer" class="footer">
+    ✦ 星光夢幻ノ手帳 ✦ — Go + Astro + Vue 3 &nbsp;|&nbsp; 2026 🌙
+  </footer>
+
+  <script slot="scripts" is:inline>
+    (() => {
+      'use strict';
+      const API_BASE = '/api/v1';
+
+      // ── 静态数据（与 constants.ts 同步，避免两个来源的封面 SVG 不一致）───
+      // 所有封面 SVG 和分类 emoji 均来自 src/lib/constants.ts，此处只做演示数据
+      // 的 fallback 映射。正式文章列表通过 loadArticles → renderGrid 渲染。
+
+      const COVER_MAP: Record<string, string> = {
+        tech:    'linear-gradient(135deg, #0a0e27, #1a1a4e, #2d1b69)',
+        anime:   'linear-gradient(135deg, #2d1b4e, #6b21a8, #ec4899)',
+        life:    'linear-gradient(135deg, #ffecd2, #fcb69f, #ff9a9e)',
+        travel:  'linear-gradient(135deg, #fef3c7, #fde68a, #fbbf24)',
+        thought: 'linear-gradient(135deg, #1e3a5f, #3b82f6, #8b5cf6)',
+        draw:    'linear-gradient(135deg, #fce7f3, #fbcfe8, #c084fc)',
+      };
+      const ILLUST_MAP: Record<string, string> = {
+        tech:    '💻', anime: '🌸', life: '✨', travel: '✈️', thought: '💭', draw: '🎨',
+      };
+
+      // ── 渲染文章卡片 ─────────────────────────────────────────
+      function renderGrid(list: any[]) {
+        var g = document.getElementById('articleGrid');
+        if (!g) return;
+        if (!list.length) {
+          g.innerHTML = '<p style="text-align:center;color:var(--text-dim);padding:40px;grid-column:1/-1">暂无文章</p>';
+          return;
+        }
+        g.innerHTML = list.map(function(a): string {
+          var cat = (a.category || 'life');
+          var bg  = a.cover || COVER_MAP[cat] || 'linear-gradient(135deg,#666,#1a1a3e)';
+          return (
+            '<article class="article-card" onclick="location.href=\'/article?id=' + a.id + '\'">' +
+              '<div class="card-cover" style="background:' + bg + '">' +
+                '<div class="comic-frame"></div><div class="comic-halftone"></div>' +
+                '<div class="card-corner-deco cc-tl"></div><div class="card-corner-deco cc-tr"></div>' +
+                '<div class="card-dots"></div><div class="card-shimmer"></div>' +
+                '<svg class="card-star-deco bl" viewBox="0 0 30 30" width="24" height="24"><polygon points="15,2 18.5,12 29,12 20.5,18.5 23.5,29 15,22.5 6.5,29 9.5,18.5 1,12 11.5,12" fill="#ffe156" opacity="0.6"/></svg>' +
+                '<svg class="card-star-deco br" viewBox="0 0 30 30" width="20" height="20"><polygon points="15,2 18.5,12 29,12 20.5,18.5 23.5,29 15,22.5 6.5,29 9.5,18.5 1,12 11.5,12" fill="#b44dff" opacity="0.5"/></svg>' +
+                '<div class="card-tag-group"><span class="card-tag tag-' + cat + '">' + cat + '</span></div>' +
+                '<div style="position:absolute;bottom:12px;right:14px;z-index:4;display:flex;gap:5px"><span style="font-size:11px;color:rgba(255,255,255,0.5)"><i class="fas fa-heart"></i>' + (a.like_count || 0) + '</span></div>' +
+              '</div>' +
+              '<div class="card-body">' +
+                '<span class="card-illust">' + (ILLUST_MAP[cat] || '📝') + '</span>' +
+                '<h3>' + a.title + '</h3>' +
+                '<p>' + (a.excerpt || (a.content || '').substring(0, 100)) + '</p>' +
+                '<div class="card-meta">' +
+                  '<div class="card-author"><div class="author-avatar">✦</div><span>' + (a.author || '星梦旅人') + '</span></div>' +
+                  '<div class="card-stats">' +
+                    '<span><i class="far fa-heart"></i>' + (a.like_count || a.likes || 0) + '</span>' +
+                    '<span><i class="far fa-comment"></i>' + (a.comments || 0) + '</span>' +
+                    '<span><i class="far fa-clock"></i>' + (a.readTime || '') + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      // ── 后端数据 ─────────────────────────────────────────────
+      async function loadStats() {
+        try {
+          var r = await fetch(API_BASE + '/stats');
+          var d = await r.json();
+          var sa = document.getElementById('sArticles');
+          var sc = document.getElementById('sComments');
+          var sv = document.getElementById('sViews');
+          sa && (sa.textContent = d.data?.articles || 0);
+          sc && (sc.textContent = d.data?.comments || 0);
+          sv && (sv.textContent = d.data?.views     || 0);
+        } catch (_) {}
+      }
+
+      async function loadArticles(cat: string) {
+        cat = cat || 'all';
+        var g = document.getElementById('articleGrid');
+        if (!g) return;
+        g.innerHTML = '<p class="loading"><span class="spinner"></span>加载中…</p>';
+        try {
+          var url  = API_BASE + (cat !== 'all' ? '/articles?category=' + encodeURIComponent(cat) : '/articles');
+          var ctrl = new AbortController();
+          var timer = setTimeout(function() { ctrl.abort(); }, 10000);
+          var resp = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          var raw  = await resp.text();
+          var data;
+          try { data = JSON.parse(raw); } catch { throw new Error('bad JSON'); }
+          if (data.code === 200 && data.data?.list?.length) { renderGrid(data.data.list); }
+          else { g.innerHTML = '<p style="text-align:center;color:var(--text-dim);padding:40px;grid-column:1/-1">暂无文章</p>'; }
+        } catch (e) {
+          var err = (e && e.message) || String(e);
+          g.innerHTML = '<p style="text-align:center;color:var(--neon-pink);padding:40px;grid-column:1/-1">⚠️ 加载失败：' + err + '</p>';
+        }
+      }
+
+      // ── DOM 事件 ─────────────────────────────────────────────
+      document.addEventListener('category-change', function(e: any) { loadArticles(e.detail); });
+
+      // ── 工具函数 ─────────────────────────────────────────────
+      function showToast(msg: string) {
+        var t = document.querySelector('.toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.className   = 'toast show';
+        clearTimeout(t._timer);
+        t._timer     = setTimeout(function() { t.className = 'toast'; }, 2800);
+      }
+
+      function showHome() {
+        var home = document.getElementById('homePage');
+        var det  = document.getElementById('articleDetail');
+        if (home) home.style.display = '';
+        if (det)  det.classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ── 星空背景粒子 ──────────────────────────────────────────
+      (function createStars() {
+        var c = document.getElementById('bgLayer');
+        if (!c) return;
+        for (var i = 0; i < 80; i++) {
+          var s = document.createElement('div');
+          s.className = 'star';
+          var sz = Math.random() * 3 + 1;
+          Object.assign(s.style, {
+            width: sz + 'px', height: sz + 'px',
+            left: (Math.random() * 100) + '%', top: (Math.random() * 100) + '%',
+            '--dur': (Math.random() * 4 + 2).toFixed(1) + 's',
+            '--mo':  (Math.random() * 0.5 + 0.2).toFixed(2),
+            background: '#fff',
+            animationDelay: (Math.random() * 4) + 's',
+          });
+          c.appendChild(s);
+        }
+      })();
+
+      // ── 入口 ─────────────────────────────────────────────────
+      loadStats();
+      loadArticles('all');
+    })();
+  </script>

@@ -1,0 +1,32 @@
+---
+// src/layouts/BaseLayout.astro
+// 全局布局：注入 CSS，提供 navbar/main/footer/scripts slots，
+// 并预留 deco-layer（anime SVGs）和 danmaku-container（Vue Danmaku island）插槽
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/fontawesome.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/solid.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/regular.min.css" />
+  <slot name="head" />
+</head>
+<body>
+  <!-- 背景层（星空 + 樱花粒子由页面 JS 在此挂载） -->
+  <div class="bg-layer" id="bgLayer"></div>
+
+  <!-- 动漫装饰插图层（首页提供 SVG 装饰；为空时 showDeco=false 时隐藏） -->
+  <slot name="deco-layer" />
+
+  <!-- 弹幕容器（Danmaku.vue 在 client:load 时向此节点追加弹幕元素） -->
+  <div class="danmaku-container" id="danmakuContainer"></div>
+
+  <slot name="navbar" />
+  <slot />
+  <slot name="footer" />
+  <slot name="scripts" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+</body>
+</html>
