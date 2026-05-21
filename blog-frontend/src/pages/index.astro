@@ -98,9 +98,12 @@ const QUOTE = DAILY_QUOTES[Math.floor(Math.random() * DAILY_QUOTES.length)];
           g.innerHTML = '<p style="text-align:center;color:var(--text-dim);padding:40px;grid-column:1/-1">暂无文章</p>';
           return;
         }
-        g.innerHTML = list.map(function(a): string {
-          var cat = (a.category || 'life');
-          var bg  = a.cover || COVER_MAP[cat] || 'linear-gradient(135deg,#666,#1a1a3e)';
+        g.innerHTML =         list.map(function(a): string {
+          var cat      = (a.category || 'life');
+          var bg       = a.cover || COVER_MAP[cat] || 'linear-gradient(135deg,#666,#1a1a3e)';
+          // 读时推导：纯文本长度 ÷ 500 字/分钟，最少 1 分钟
+          var plainLen = (a.excerpt || '').replace(/<[^>]*>/g, '').length;
+          var rt       = Math.max(1, Math.ceil(plainLen / 500)) + '分钟';
           return (
             '<article class="article-card" onclick="location.href=\'/article?id=' + a.id + '\'">' +
               '<div class="card-cover" style="background:' + bg + '">' +
@@ -121,7 +124,7 @@ const QUOTE = DAILY_QUOTES[Math.floor(Math.random() * DAILY_QUOTES.length)];
                   '<div class="card-stats">' +
                     '<span><i class="far fa-heart"></i>' + (a.like_count || a.likes || 0) + '</span>' +
                     '<span><i class="far fa-comment"></i>' + (a.comments || 0) + '</span>' +
-                    '<span><i class="far fa-clock"></i>' + (a.readTime || '') + '</span>' +
+                    '<span><i class="far fa-clock"></i>' + rt + '</span>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
