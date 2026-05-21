@@ -98,7 +98,7 @@ const QUOTE = DAILY_QUOTES[Math.floor(Math.random() * DAILY_QUOTES.length)];
           g.innerHTML = '<p style="text-align:center;color:var(--text-dim);padding:40px;grid-column:1/-1">暂无文章</p>';
           return;
         }
-        g.innerHTML =         list.map(function(a): string {
+        g.innerHTML = list.map(function(a): string {
           var cat      = (a.category || 'life');
           var bg       = a.cover || COVER_MAP[cat] || 'linear-gradient(135deg,#666,#1a1a3e)';
           // 读时推导：纯文本长度 ÷ 500 字/分钟，最少 1 分钟
@@ -131,9 +131,6 @@ const QUOTE = DAILY_QUOTES[Math.floor(Math.random() * DAILY_QUOTES.length)];
             '</article>'
           );
         }).join('');
-      }
-
-      // ── 后端数据 ─────────────────────────────────────────────
       async function loadStats() {
         try {
           var r = await fetch(API_BASE + '/stats');

@@ -1,0 +1,50 @@
+12:57:13 [WARN] The currently selected adapter `@astrojs/node` is not compatible with the image service "Sharp".
+12:57:13 [types] Generated 1ms
+
+ astro  v4.16.19 ready in 399 ms
+
+┃ Local    http://localhost:4321/
+┃ Network  use --host to expose
+
+12:57:13 watching for file changes...
+12:57:13 [ERROR] [vite] Error: [31m  Failed to scan for dependencies from entries:
+  D:/ai/Rainy_blog/blog-frontend/src/components/ArticleCard.astro
+D:/ai/Rainy_blog/blog-frontend/src/components/BackToTop.astro
+D:/ai/Rainy_blog/blog-frontend/src/components/CategoryBar.astro
+D:/ai/Rainy_blog/blog-frontend/src/components/CommentSection.vue
+D:/ai/Rainy_blog/blog-frontend/src/components/DailyQuote.astro
+D:/ai/Rainy_blog/blog-frontend/src/components/Danmaku.vue
+D:/ai/Rainy_blog/blog-frontend/src/components/KanbanNya.vue
+D:/ai/Rainy_blog/blog-frontend/src/components/LikeButton.vue
+D:/ai/Rainy_blog/blog-frontend/src/components/Navbar.astro
+D:/ai/Rainy_blog/blog-frontend/src/components/StickerPicker.vue
+D:/ai/Rainy_blog/blog-frontend/src/components/TagCloud.astro
+D:/ai/Rainy_blog/blog-frontend/src/layouts/BaseLayout.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/article.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/index.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/article/[id].astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/AiAssistant.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/ArticleCard.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/ArticleDetail.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/CommentSection.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/DailyQuote.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/GachaOverlay.astro
+D:/ai/Rainy_blog/blog-frontend/src/pages/_components/Navbar.astro
+
+  [39m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mUnexpected ")"[0m
+
+    script:D:/ai/Rainy_blog/blog-frontend/src/pages/index.astro?id=0:143:5:
+[37m      143 │     }[32m)[37m();
+          ╵      [32m^[0m
+
+
+    at failureErrorWithLog (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:1472:15)
+    at D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:945:25
+    at runOnEndCallbacks (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:1315:45)
+    at buildResponseToResult (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:943:7)
+    at D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:955:9
+    at new Promise (<anonymous>)
+    at requestCallbacks.on-end (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:954:54)
+    at handleRequest (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:647:17)
+    at handleIncomingPacket (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:672:7)
+    at Socket.readFromStdout (D:\ai\Rainy_blog\blog-frontend\node_modules\esbuild\lib\main.js:600:7)
