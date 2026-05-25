@@ -37,7 +37,12 @@ body {
   line-height: 1.85;
 }
 
-/* ============== 二次元背景层 ============== */
+/* ================================================================
+   DARK THEME (default, no class needed)
+   All :root vars above apply naturally.
+   ================================================================ */
+
+/* 二次元背景层 */
 .bg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 
 /* 星空 */
@@ -327,7 +332,7 @@ body {
 .manga-frame {
   position: relative;
   border: 3px solid rgba(255,255,255,0.08);
-  border-radius: 2px; background: rgba(0,0,0,0.15);
+  border-radius: 2px; background: var(--bg-deep);
   margin-bottom: 30px; overflow: hidden;
 }
 .manga-frame::before {
@@ -358,127 +363,73 @@ body {
 .cat-btn[data-cat="thought"].active { border-color: var(--neon-blue); background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); box-shadow: 0 4px 20px rgba(0,212,255,0.35); }
 
 /* ============== 文章瀑布流 ============== */
-.masonry-grid { column-count: 3; column-gap: 22px; margin-bottom: 40px; }
-@media (max-width: 1024px) { .masonry-grid { column-count: 2; } }
-@media (max-width: 640px) { .masonry-grid { column-count: 1; } }
+.masonry-grid { max-width: 1400px; margin: 0 auto 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+@media (max-width: 1200px) { .masonry-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 800px) { .masonry-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 500px) { .masonry-grid { grid-template-columns: 1fr; } }
+
+.masonry-grid .article-card-vertical {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
 
 /* ============== 文章卡片 ============== */
 .article-card {
-  break-inside: avoid; margin-bottom: 22px;
+  break-inside: avoid;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
   background: rgba(255,255,255,0.03);
   backdrop-filter: blur(10px);
-  border-radius: var(--card-radius); overflow: hidden;
+  border-radius: var(--card-radius);
   border: 1px solid rgba(255,255,255,0.05);
   transition: all 0.45s cubic-bezier(.4,0,.2,1);
-  cursor: pointer; position: relative;
+  cursor: pointer;
 }
 .article-card:hover {
-  transform: translateY(-10px) scale(1.01);
+  transform: translateY(-8px) scale(1.02);
   box-shadow:
-    0 25px 50px rgba(180,77,255,0.12),
-    0 0 80px rgba(255,45,149,0.08),
-    0 0 120px rgba(0,212,255,0.04),
-    inset 0 0 30px rgba(180,77,255,0.05);
-  border-color: rgba(255,45,149,0.25);
+    0 30px 60px rgba(180,77,255,0.15),
+    0 0 100px rgba(255,45,149,0.12),
+    inset 0 0 40px rgba(180,77,255,0.06);
+  border-color: rgba(255,45,149,0.35);
 }
-
-/* 漫画网点纸叠加 */
-.article-card::before {
-  content: ''; position: absolute; inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 8px 8px; pointer-events: none; z-index: 1;
-}
-
-.card-cover { position: relative; overflow: hidden; height: 200px; }
+.card-cover { position: relative; overflow: hidden; height: 180px; }
 .card-cover-bg {
   width: 100%; height: 100%; object-fit: cover;
   transition: transform 0.6s cubic-bezier(.4,0,.2,1);
 }
 .article-card:hover .card-cover-bg { transform: scale(1.08); }
-
-/* 漫画风相框 */
-.comic-frame {
-  position: absolute; inset: 6px;
-  border: 2px solid rgba(255,255,255,0.2);
-  border-radius: 12px; pointer-events: none; z-index: 2;
+.card-body { padding: 16px 18px 14px; }
+.card-body h3 {
+  font-size: 15px; font-weight: 700; margin-bottom: 6px;
+  line-height: 1.4; letter-spacing: 0.3px;
 }
-.comic-frame::before {
-  content: ''; position: absolute; inset: -4px;
-  border: 1px solid rgba(255,255,255,0.06); border-radius: 16px;
+.card-body p {
+  font-size: 12px; color: var(--text-sub); line-height: 1.6;
+  margin-bottom: 12px;
 }
-.comic-halftone {
-  position: absolute; inset: 0;
-  background-image: radial-gradient(circle, rgba(0,0,0,0.15) 1.5px, transparent 1.5px);
-  background-size: 6px 6px; z-index: 1;
+.card-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  font-size: 11px; color: var(--text-dim);
 }
-
-/* 卡片内嵌SVG装饰 */
-.card-bg-svg {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 0;
+.card-author { display: flex; align-items: center; gap: 6px; }
+.author-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; box-shadow: 0 0 10px rgba(255,45,149,0.3);
 }
-
-/* 装饰角标 */
-.card-corner-deco { position: absolute; z-index: 3; }
-.card-corner-deco::before, .card-corner-deco::after {
-  content: ''; position: absolute; width: 12px; height: 12px;
-}
-.cc-tl { top: 10px; left: 10px; }
-.cc-tl::before { top: 0; left: 0; border-top: 3px solid var(--neon-pink); border-left: 3px solid var(--neon-pink); }
-.cc-tl::after { bottom: 0; right: 0; border-bottom: 2px solid var(--neon-cyan); border-right: 2px solid var(--neon-cyan); }
-.cc-tr { top: 10px; right: 10px; }
-.cc-tr::before { top: 0; right: 0; border-top: 3px solid var(--neon-purple); border-right: 3px solid var(--neon-purple); }
-.cc-tr::after { bottom: 0; left: 0; border-bottom: 2px solid var(--neon-yellow); border-left: 2px solid var(--neon-yellow); }
-
-.article-card::after {
-  content: ''; position: absolute; inset: 0;
-  background: radial-gradient(circle at var(--gx, 30%) var(--gy, 40%), rgba(255,45,149,0.06) 0%, transparent 50%);
-  pointer-events: none; z-index: 1;
-  transition: all 0.6s ease;
-}
-.article-card:hover::after { --gx: 50%; --gy: 50%; }
-
-/* 漫画波点覆盖层 */
-.card-dots {
-  position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background-image: radial-gradient(circle, rgba(255,45,149,0.08) 1px, transparent 1px);
-  background-size: 12px 12px; opacity: 0; transition: opacity 0.4s;
-}
-.article-card:hover .card-dots { opacity: 1; }
-
-/* 星星闪烁覆盖 */
-.card-shimmer {
-  position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
-}
-.card-shimmer::before {
-  content: ''; position: absolute;
-  width: 60%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
-  transform: translateX(-100%) skewX(-20deg);
-  animation: shimmer 4s ease-in-out infinite;
-}
-@keyframes shimmer {
-  0% { transform: translateX(-100%) skewX(-20deg); }
-  100% { transform: translateX(200%) skewX(-20deg); }
-}
-
-.card-star-deco {
-  position: absolute; z-index: 3;
-  opacity: 0; transition: opacity 0.4s;
-}
-.article-card:hover .card-star-deco { opacity: 1; animation: starTwinkle 1.5s ease-in-out infinite; }
-.card-star-deco.bl { bottom: 8px; left: 10px; }
-.card-star-deco.br { bottom: 8px; right: 10px; }
-@keyframes starTwinkle {
-  0%, 100% { opacity: 0.4; transform: scale(1) }
-  50% { opacity: 1; transform: scale(1.15) }
-}
-
-.card-tag-group { position: absolute; bottom: 12px; left: 14px; z-index: 4; display: flex; gap: 6px; }
+.author-avatar-img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.author-name { font-size: 11px; font-weight: 500; color: var(--text-main); }
+.card-stats { display: flex; gap: 10px; }
+.card-stats span { display: flex; align-items: center; gap: 4px; }
 .card-tag {
-  padding: 3px 12px; border-radius: 50px;
-  font-size: 11px; font-weight: 700; color: #fff;
-  backdrop-filter: blur(6px);
+  position: absolute; bottom: 12px; left: 14px; z-index: 4;
+  padding: 3px 12px; border-radius: 50px; font-size: 11px; font-weight: 700;
+  color: #fff; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.4);
 }
 .tag-life { background: rgba(255,45,149,0.7); border: 1px solid rgba(255,45,149,0.4); }
 .tag-tech { background: rgba(0,212,255,0.7); border: 1px solid rgba(0,212,255,0.4); }
@@ -486,31 +437,6 @@ body {
 .tag-travel { background: rgba(255,225,86,0.7); border: 1px solid rgba(255,225,86,0.4); }
 .tag-thought { background: rgba(0,255,209,0.7); border: 1px solid rgba(0,255,209,0.4); }
 .tag-draw { background: rgba(57,255,20,0.7); border: 1px solid rgba(57,255,20,0.4); }
-
-.card-body { padding: 20px; }
-.card-body h3 {
-  font-size: 16px; font-weight: 700; margin-bottom: 8px;
-  line-height: 1.4; letter-spacing: 0.3px;
-}
-.card-body p {
-  font-size: 13px; color: var(--text-sub); line-height: 1.7;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.card-illust { font-size: 24px; margin-bottom: 6px; display: block; }
-.card-meta {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 14px; padding-top: 12px;
-  border-top: 1px solid rgba(255,255,255,0.04);
-}
-.card-author { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-sub); }
-.author-avatar {
-  width: 26px; height: 26px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; box-shadow: 0 0 10px rgba(255,45,149,0.3);
-}
-.card-stats { display: flex; gap: 12px; font-size: 12px; color: var(--text-dim); }
-.card-stats span { display: flex; align-items: center; gap: 4px; }
 
 /* ============== 标签云 ============== */
 .tag-cloud { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -1187,3 +1113,89 @@ body {
   .logo-text { font-size: 18px; }
   .danmaku-input-bar input { width: 160px; }
 }
+
+/* ================================================================
+   LIGHT THEME  — triggered by <html class="light-theme">
+   ================================================================ */
+html.light-theme {
+  --bg-deep: #f5f0ff;
+  --bg-primary: #fff;
+  --bg-secondary: #f0eaff;
+  --bg-card: rgba(100, 60, 180, 0.04);
+  --glass: rgba(120, 80, 200, 0.06);
+  --glass-hover: rgba(120, 80, 200, 0.12);
+  --text-main: #1a1a2e;
+  --text-sub: #5a5a7a;
+  --text-dim: #8a8aa0;
+  --app-bg: #f5f0ff;
+  --glass-bg: rgba(120, 80, 200, 0.07);
+  --glass-border: rgba(120, 80, 200, 0.15);
+  --nav-bd:   rgba(130, 100, 220, 0.18);
+  --btt-bg:   rgba(255, 255, 255, 0.82);
+  --nav-sh:   0 4px 18px rgba(90, 50, 160, 0.10);
+}
+html.light-theme body {
+  background: var(--bg-deep);
+  color: var(--text-main);
+}
+
+/* Light-theme: article card */
+html.light-theme .article-card {
+  background: rgba(120, 80, 200, 0.04);
+  border-color: rgba(120, 80, 200, 0.12);
+}
+html.light-theme .article-card:hover {
+  box-shadow:
+    0 20px 50px rgba(90, 50, 160, 0.10),
+    0 0 80px rgba(255, 45, 149, 0.06),
+    inset 0 0 24px rgba(180, 77, 255, 0.04);
+  border-color: rgba(255, 45, 149, 0.25);
+}
+html.light-theme .card-content h3,
+html.light-theme .card-content p,
+html.light-theme .card-content { color: var(--text-main); }
+html.light-theme .card-content p { color: var(--text-sub); }
+html.light-theme .card-meta { color: var(--text-sub); border-color: var(--glass-border); background: var(--glass-bg); }
+html.light-theme .card-tag { color: rgba(26, 26, 46, 0.85); background: rgba(120, 80, 200, 0.10); }
+html.light-theme .comic-frame { border-color: rgba(120, 80, 200, 0.15); }
+html.light-theme .card-corner-deco::before,
+html.light-theme .card-corner-deco::after { border-color: var(--neon-pink); opacity: 0.4; }
+html.light-theme .card-dots   { background-image: radial-gradient(circle, rgba(120, 80, 200, 0.1) 1.5px, transparent 1.5px); }
+html.light-theme .card-shimmer::before { background: linear-gradient(90deg, transparent, rgba(120, 80, 200, 0.05), transparent); }
+html.light-theme .card-shimmer  { background: linear-gradient(135deg, rgba(120, 80, 200, 0.06) 0%, transparent 60%); }
+html.light-theme .card-star-deco { fill: var(--neon-purple); opacity: 0.5; }
+
+/* Light-theme: navbar */
+html.light-theme .nav-icon-btn { color: var(--text-sub); }
+html.light-theme .nav-icon-btn:hover { background: rgba(120, 80, 200, 0.10); color: var(--neon-pink); }
+html.light-theme .nav-avatar-btn { background: rgba(255,45,149,0.10) !important; color: var(--neon-pink) !important; }
+html.light-theme .nav-user-dropdown { background: rgba(255,255,255,0.95); border-color: var(--glass-border); }
+
+/* Light-theme: text inputs and buttons */
+html.light-theme .text-input,
+html.light-theme input.text-input,
+html.light-theme .comment-input,
+html.light-theme .comment-name-input {
+  background: rgba(120, 80, 200, 0.05);
+  border-color: rgba(120, 80, 200, 0.15);
+  color: var(--text-main);
+}
+html.light-theme .comment-author-row {
+  background: rgba(120, 80, 200, 0.04);
+  border-color: rgba(120, 80, 200, 0.10);
+}
+html.light-theme .post-btn { color: #fff; }
+html.light-theme .sort-btn { background: rgba(120, 80, 200, 0.06); border-color: rgba(120, 80, 200, 0.15); color: var(--text-sub); }
+html.light-theme .sort-btn:hover { border-color: var(--neon-pink); color: var(--neon-pink); }
+html.light-theme .sort-btn.active { background: color-mix(in srgb, var(--neon-pink), transparent 85%); border-color: var(--neon-pink); color: var(--neon-pink); }
+
+/* Light-theme: comment list + form */
+html.light-theme .comment-list { border-bottom-color: rgba(120, 80, 200, 0.08); }
+html.light-theme .comment-input:focus,
+html.light-theme .text-input:focus { border-color: var(--neon-pink); }
+html.light-theme .action-btn { color: var(--text-sub); }
+html.light-theme .action-btn:hover { color: var(--neon-pink); }
+html.light-theme .load-more-btn { background: rgba(120, 80, 200, 0.04); border-color: rgba(120, 80, 200, 0.20); color: var(--neon-pink); }
+html.light-theme .load-more-btn:hover { background: rgba(120, 80, 200, 0.08); border-color: rgba(120, 80, 200, 0.40); }
+html.light-theme .author-avatar { color: var(--text-main); }
+html.light-theme .card-stats { color: var(--text-dim); }

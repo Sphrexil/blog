@@ -27,9 +27,11 @@ func (Article) TableName() string { return "articles" }
 type Comment struct {
 	ID          uint      `gorm:"primarykey" json:"id"`
 	ArticleID   uint      `gorm:"not null;index" json:"article_id"`
+	ParentID    *uint     `gorm:"index" json:"parent_id,omitempty"`
 	UserID      *uint     `json:"user_id"`
 	Nickname    string    `gorm:"not null" json:"nickname"`
 	AvatarColor string    `gorm:"default:'#ff6b9d'" json:"avatar_color"`
+	AvatarURL   string    `json:"avatar_url"`
 	Content     string    `gorm:"not null" json:"content"`
 	Likes       int       `gorm:"default:0" json:"likes"`
 	Status      string    `gorm:"default:'approved'" json:"status"`

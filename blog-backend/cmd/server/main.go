@@ -43,7 +43,7 @@ func main() {
 		articleH.WithViewCounter(viewCounter)
 	}
 	commentSvc := service.NewCommentService(repository.NewCommentRepo(db))
-	commentH := handler.NewCommentHandlerWithSvc(commentSvc)
+	commentH := handler.NewCommentHandlerWithSvc(commentSvc, db)
 	if cacheStore != nil {
 		commentSvc.WithCache(cacheStore)
 	}
